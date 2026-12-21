@@ -24,6 +24,7 @@ jobs:
         with:
           persist-credentials: false
       - run: ./dev npm ci --ignore-scripts
+      - run: ./scripts/fetch-sources.sh
       - run: ./dev npm audit --audit-level=high
       - run: ./dev npm test
       - run: ./dev npm run build

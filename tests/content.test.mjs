@@ -1,0 +1,129 @@
+import { test, beforeEach, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile, access } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { run } from '../scripts/content.mjs';
+import { missing } from '../scripts/verify.mjs';
+
+const commit = 'a'.repeat(40);
+const now = new Date('2026-12-21T09:05:30Z');
+let root;
+
+const exists = (file) => access(file).then(() => true, () => false);
+const put = async (file, text) => {
+  await mkdir(path.dirname(path.join(root, file)), { recursive: true });
+  await writeFile(path.join(root, file), text);
+};
+const configure = (sources) => put('sources.json', JSON.stringify({ sources }));
+const core = { repo: 'magntre/core', folder: 'docs/operations', mount: 'core/operations', label: 'Core' };
+
+beforeEach(async () => {
+  root = await mkdtemp(path.join(tmpdir(), 'site-'));
+  await put('src/content/docs/index.md', '---\ntitle: Home\n---\n');
+  await put('.sources/core.commit', `${commit}\n`);
+  await configure([core]);
+});
+
+afterEach(() => rm(root, { recursive: true, force: true }));
+
+test('pages are copied under the mount with a title, rewritten links and a stamp', async () => {
+  await put('.sources/core/docs/operations/README.md', '# Operations\n\nSee [setup](postgres-setup.md).\n');
+  await put('.sources/core/docs/operations/postgres-setup.md', '# Postgres setup\n\nBack to [the index](README.md#top).\n');
+  await put('.sources/core/docs/operations/other.txt', 'ignored');
+
+  const result = await run({ root, now });
+
+  assert.deepEqual(result, { problems: [], pages: 2 });
+  assert.equal(
+    await readFile(path.join(root, 'src/content/docs/core/operations/postgres-setup.md'), 'utf8'),
+    '---\ntitle: "Postgres setup"\n---\n\nBack to [the index](/core/operations/#top).\n',
+  );
+  assert.match(await readFile(path.join(root, 'src/content/docs/core/operations/index.md'), 'utf8'), /\[setup\]\(\/core\/operations\/postgres-setup\/\)/);
+  assert.equal(await exists(path.join(root, 'src/content/docs/core/operations/other.txt')), false);
+  const stamps = JSON.parse(await readFile(path.join(root, 'src/generated/stamps.json'), 'utf8'));
+  assert.deepEqual(stamps['core/operations/postgres-setup'], { repo: 'magntre/core', commit, time: '2026-12-21 09:05 UTC' });
+  assert.deepEqual(Object.keys(stamps).sort(), ['core/operations', 'core/operations/postgres-setup']);
+});
+
+test('images are copied beside the pages', async () => {
+  await put('.sources/core/docs/operations/README.md', '# Operations\n\n![shot](shot.png)\n');
+  await put('.sources/core/docs/operations/shot.png', 'png');
+
+  assert.deepEqual((await run({ root, now })).problems, []);
+  assert.equal(await readFile(path.join(root, 'src/content/docs/core/operations/shot.png'), 'utf8'), 'png');
+});
+
+test('a symbolic link fails the run and nothing is written', async () => {
+  await put('.sources/core/docs/operations/README.md', '# Operations\n');
+  await put('.sources/core/secret.md', '# Secret\n');
+  await symlink('../../secret.md', path.join(root, '.sources/core/docs/operations/leak.md'));
+
+  const { problems } = await run({ root, now });
+
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /leak\.md: symbolic links are not allowed/);
+  assert.deepEqual((await readdir(path.join(root, 'src/content/docs'))).sort(), ['index.md']);
+  assert.equal(await exists(path.join(root, 'src/generated/stamps.json')), false);
+});
+
+test('a symbolic link to a folder fails the run', async () => {
+  await put('.sources/core/docs/operations/README.md', '# Operations\n');
+  await put('.sources/core/outside/x.md', '# X\n');
+  await symlink('../../outside', path.join(root, '.sources/core/docs/operations/folder'));
+
+  assert.match((await run({ root, now })).problems[0], /folder: symbolic links/);
+});
+
+test('a missing folder, an empty folder and a missing commit each fail the run', async () => {
+  assert.match((await run({ root, now })).problems[0], /the folder does not exist/);
+
+  await mkdir(path.join(root, '.sources/core/docs/operations'), { recursive: true });
+  assert.match((await run({ root, now })).problems.join('\n'), /the folder has no pages/);
+
+  await put('.sources/core/docs/operations/README.md', '# Operations\n');
+  await rm(path.join(root, '.sources/core.commit'));
+  assert.match((await run({ root, now })).problems.join('\n'), /no commit was recorded/);
+});
+
+test('problems from every page and source are reported together', async () => {
+  await configure([core, { repo: 'magntre/ui', folder: 'docs/operations', mount: 'ui/operations', label: 'UI' }]);
+  await put('.sources/ui.commit', `${commit}\n`);
+  await put('.sources/core/docs/operations/README.md', 'no title\n');
+  await put('.sources/core/docs/operations/Bad_Name.md', '# T\n');
+  await put('.sources/ui/docs/operations/README.md', '# T\n\n<script></script>\n');
+
+  const { problems } = await run({ root, now });
+
+  assert.equal(problems.length, 3);
+});
+
+test('pages pulled earlier are removed, and the pages of this repository stay', async () => {
+  await put('src/content/docs/old/operations/page.md', '# Old\n');
+  await put('.sources/core/docs/operations/README.md', '# Operations\n');
+
+  await run({ root, now });
+
+  assert.equal(await exists(path.join(root, 'src/content/docs/old')), false);
+  assert.equal(await exists(path.join(root, 'src/content/docs/index.md')), true);
+});
+
+test('with no sources nothing is pulled and the stamp file is empty', async () => {
+  await configure([]);
+
+  assert.deepEqual(await run({ root, now }), { problems: [], pages: 0 });
+  assert.equal(await readFile(path.join(root, 'src/generated/stamps.json'), 'utf8'), '{}\n');
+});
+
+test('a promised URL that the build did not produce is reported', async () => {
+  await put('promised-urls.txt', '/core/operations/postgres-setup/\n/core/operations/missing/\n/Bad/\nno-slash\n');
+  await put('dist/core/operations/postgres-setup/index.html', '<html></html>');
+
+  assert.deepEqual(await missing(root), ['/core/operations/missing/', '/Bad/', 'no-slash']);
+});
+
+test('an empty promise list promises nothing', async () => {
+  await put('promised-urls.txt', '');
+
+  assert.deepEqual(await missing(root), []);
+});

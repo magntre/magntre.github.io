@@ -4,8 +4,10 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "plan": "node scripts/plan.mjs",
+    "content": "node scripts/content.mjs",
+    "dev": "npm run content && astro dev",
+    "build": "npm run content && astro build && node scripts/verify.mjs",
     "test": "node --test"
   },
   "dependencies": {
