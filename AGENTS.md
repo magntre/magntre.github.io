@@ -47,8 +47,10 @@ own repositories.
 ## Design
 
 - The home page is `src/content/docs/index.mdx`. It only places the components
-  in `src/components/home/` (hero, features, boundary, operate), and each holds
-  its own copy and data. The copy states facts the core's own documentation
+  in `src/components/home/` (hero, features, boundary, guarantees, operate), and
+  each holds its own copy and data. The story is the plugin ecosystem first and
+  the ledger's strictness second: a claim about plugins is made only where the
+  core's decisions (ADRs) state it, and nothing promises what is not built. The copy states facts the core's own documentation
   states, and a claim about the product changes there first.
 - `src/styles/theme.css` holds the palette, the fonts and the polish for every
   page, and `src/styles/home.css` holds the home page only. Both are listed in

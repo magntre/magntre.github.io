@@ -10,57 +10,42 @@ const inCore: string[] = [
   'Credential verification',
   'Plugin registry',
 ];
+
+const inPlugins: string[] = [
+  'Billing and invoicing',
+  'Payments',
+  'Reporting',
+  'Sign-in and user accounts',
+  'Customer portals',
+  'Links to other systems',
+  'Your own business rules',
+];
 ---
 
 <section class="mg-section mg-section-tint" id="boundary">
-  <div class="mg-wrap mg-boundary">
-    <div class="mg-boundary-copy">
+  <div class="mg-wrap">
+    <header class="mg-section-head">
       <p class="mg-kicker">Small on purpose</p>
-      <h2>If a feature is not on this list, it is not core.</h2>
+      <h2>If a feature is not on the core list, it is a plugin.</h2>
       <p>
-        The core is internal. End users never reach it. It does these nine things and leaves the rest to plugins that
-        talk to it over gRPC.
+        The core is internal and end users never reach it. It does these nine things. Anything you want to add goes
+        on the other side of the line.
       </p>
-      <ul class="mg-checklist">
-        {inCore.map((item) => <li>{item}</li>)}
-      </ul>
+    </header>
+    <div class="mg-split">
+      <div class="mg-split-side">
+        <h3>In the core</h3>
+        <ul class="mg-checklist">
+          {inCore.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="mg-split-side mg-split-plugins">
+        <h3>In a plugin</h3>
+        <ul class="mg-checklist">
+          {inPlugins.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="mg-note">Examples. A plugin can be anything the core does not do.</p>
+      </div>
     </div>
-
-    <figure class="mg-diagram">
-      <svg viewBox="0 0 520 340" role="img" aria-labelledby="mg-diagram-title">
-        <title id="mg-diagram-title">Plugins connect to the core over gRPC. The core stores everything in PostgreSQL.</title>
-        <g class="mg-wire">
-          <path d="M148 62 L222 126" />
-          <path d="M372 62 L298 126" />
-          <path d="M120 200 L212 178" />
-          <path d="M400 200 L308 178" />
-          <path d="M260 214 L260 270" />
-        </g>
-        <g class="mg-wire-label">
-          <text x="160" y="108">gRPC</text>
-          <text x="360" y="108">gRPC</text>
-        </g>
-        <g class="mg-node mg-node-plugin">
-          <rect x="40" y="24" width="150" height="52" rx="12" />
-          <text x="115" y="55">Plugin</text>
-          <rect x="330" y="24" width="150" height="52" rx="12" />
-          <text x="405" y="55">Plugin</text>
-          <rect x="10" y="182" width="150" height="52" rx="12" />
-          <text x="85" y="213">Plugin</text>
-          <rect x="360" y="182" width="150" height="52" rx="12" />
-          <text x="435" y="213">Your plugin</text>
-        </g>
-        <g class="mg-node mg-node-core">
-          <rect x="190" y="118" width="140" height="96" rx="16" />
-          <text x="260" y="162" class="mg-node-name">Core</text>
-          <text x="260" y="184" class="mg-node-sub">journal · balances</text>
-        </g>
-        <g class="mg-node mg-node-store">
-          <rect x="190" y="270" width="140" height="48" rx="12" />
-          <text x="260" y="299">PostgreSQL 19</text>
-        </g>
-      </svg>
-      <figcaption>Each plugin is its own process. Only the core writes to the journal.</figcaption>
-    </figure>
   </div>
 </section>
