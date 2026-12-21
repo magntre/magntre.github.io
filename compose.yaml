@@ -1,0 +1,36 @@
+# Tool containers for the site. Nothing here deploys anything. Use through
+# ./dev; see AGENTS.md.
+#
+# The repository is mounted read-write at /work, except ./dev, compose.yaml,
+# .git and .github, which are read-only: the host runs or trusts them, so code
+# in a container should not be able to change them. node_modules lives in a
+# named volume, not in the working tree.
+
+services:
+  npm:
+    image: node:26-slim
+    working_dir: /work
+    volumes:
+      - .:/work
+      - ./.git:/work/.git:ro
+      - ./.github:/work/.github:ro
+      - ./compose.yaml:/work/compose.yaml:ro
+      - ./dev:/work/dev:ro
+      - node-modules:/work/node_modules
+      - npm-cache:/root/.npm
+    environment:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      NPM_CONFIG_UPDATE_NOTIFIER: "false"
+      NPM_CONFIG_FUND: "false"
+    entrypoint: ["npm"]
+
+  preview:
+    extends:
+      service: npm
+    ports:
+      - "127.0.0.1:4321:4321"
+    command: ["run", "dev", "--", "--host", "0.0.0.0"]
+
+volumes:
+  node-modules:
+  npm-cache:
