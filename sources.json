@@ -1,3 +1,10 @@
 {
-  "sources": []
+  "sources": [
+    {
+      "repo": "magntre/core",
+      "folder": "docs/operations",
+      "mount": "core/operations",
+      "label": "Core: operations"
+    }
+  ]
 }
