@@ -1,0 +1,131 @@
+---
+interface Line {
+  side: 'Debit' | 'Credit';
+  account: string;
+  currency: string;
+  amount: string;
+}
+
+interface Total {
+  currency: string;
+  amount: string;
+}
+
+interface Append {
+  sent: string;
+  answer: string;
+  tone: 'ok' | 'bad';
+}
+
+interface Rule {
+  title: string;
+  text: string;
+}
+
+const rules: Rule[] = [
+  {
+    title: 'The journal is append-only',
+    text: 'The database rejects every update, delete and truncate. A mistake is fixed by posting a reversing entry.',
+  },
+  {
+    title: 'Entries balance per currency',
+    text: 'Debits equal credits in each currency on its own, and nothing is ever converted.',
+  },
+  {
+    title: 'Amounts are exact',
+    text: '128-bit integers of minor units plus a currency code. No floats, no silent overflow.',
+  },
+  {
+    title: 'Tenants never meet',
+    text: 'Query filters in the application and row-level security in PostgreSQL both keep tenants apart.',
+  },
+  {
+    title: 'Closed periods stay closed',
+    text: 'A ledger’s locked-through date only moves forward, and the database refuses any append on or before it.',
+  },
+];
+
+const lines: Line[] = [
+  { side: 'Debit', account: '9c1e…4a07', currency: 'USD', amount: '1 250 000' },
+  { side: 'Credit', account: 'e2b8…51d3', currency: 'USD', amount: '1 250 000' },
+  { side: 'Debit', account: '41f0…b9a2', currency: 'TOKN.NET1', amount: '2 500 000' },
+  { side: 'Credit', account: '77ad…0c36', currency: 'TOKN.NET1', amount: '2 500 000' },
+];
+const totals: Total[] = [
+  { currency: 'USD', amount: '1 250 000' },
+  { currency: 'TOKN.NET1', amount: '2 500 000' },
+];
+const appends: Append[] = [
+  { sent: 'same content', answer: 'repeat', tone: 'ok' },
+  { sent: 'other content', answer: 'conflict', tone: 'bad' },
+];
+---
+
+<section class="mg-section" id="guarantees">
+  <div class="mg-wrap mg-guarantees">
+    <div class="mg-guarantees-copy">
+      <p class="mg-kicker">A strict core underneath</p>
+      <h2>Plugins can rely on it.</h2>
+      <p>
+        Because the core refuses what is wrong, a plugin can stay simple. These rules hold in the code and again in
+        PostgreSQL.
+      </p>
+      <ul class="mg-rules">
+        {rules.map((rule) => (
+          <li>
+            <h3>{rule.title}</h3>
+            <p>{rule.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <figure class="mg-card mg-ledger" aria-label="A journal entry that a plugin appends, balanced in each currency">
+      <header class="mg-ledger-head">
+        <span class="mg-ledger-title">Entry appended by a plugin</span>
+        <span class="mg-balanced"><i aria-hidden="true"></i>Balanced in every currency</span>
+      </header>
+      <dl class="mg-ledger-meta">
+        <div><dt>External ID</dt><dd>settle-7f3a-0412</dd></div>
+        <div><dt>Posting date</dt><dd>2026-12-22</dd></div>
+      </dl>
+      <div class="mg-scroll">
+        <table class="mg-lines">
+          <thead>
+            <tr><th>Side</th><th>Account</th><th>Currency</th><th class="mg-num">Amount</th></tr>
+          </thead>
+          <tbody>
+            {lines.map((line) => (
+              <tr>
+                <td class={line.side === 'Debit' ? 'mg-side mg-debit' : 'mg-side mg-credit'}>{line.side}</td>
+                <td>{line.account}</td>
+                <td>{line.currency}</td>
+                <td class="mg-num">{line.amount}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            {totals.map((total) => (
+              <tr>
+                <th scope="row">{total.currency}</th>
+                <td colspan="3" class="mg-num">
+                  <span class="mg-debit">{total.amount}</span> = <span class="mg-credit">{total.amount}</span>
+                </td>
+              </tr>
+            ))}
+          </tfoot>
+        </table>
+      </div>
+      <ol class="mg-appends" aria-label="Appending the same external ID again">
+        <li><code>append settle-7f3a-0412</code><span class="mg-answer mg-answer-ok">stored</span></li>
+        {appends.map((append) => (
+          <li>
+            <code>append settle-7f3a-0412 <em>{append.sent}</em></code>
+            <span class={`mg-answer mg-answer-${append.tone}`}>{append.answer}</span>
+          </li>
+        ))}
+      </ol>
+      <figcaption>Accounts are opaque IDs. Amounts are 128-bit integers of minor units. No names, no floats.</figcaption>
+    </figure>
+  </div>
+</section>

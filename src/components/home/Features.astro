@@ -7,61 +7,61 @@ interface Feature {
 
 const features: Feature[] = [
   {
-    tag: 'Journal',
-    title: 'Append-only, enforced twice',
-    text: 'The database rejects every update, delete and truncate of the journal, whichever role runs it. A mistake is fixed by posting a reversing entry.',
+    tag: 'Architecture',
+    title: 'Everything else is a plugin',
+    text: 'Billing, payments, reporting, sign-in and whatever else you need run as separate processes that talk to the core over gRPC. Add one, change one or retire one without touching the core.',
   },
   {
-    tag: 'Balance',
-    title: 'Balanced per currency',
-    text: 'An entry is refused unless debits equal credits in each currency on its own. One entry can span currencies, and nothing is ever converted.',
+    tag: 'Languages',
+    title: 'Build in any language',
+    text: 'A plugin only has to speak gRPC, so write it in the language your team already uses. SDKs for popular languages are coming soon.',
   },
   {
-    tag: 'Money',
-    title: 'Exact amounts',
-    text: 'A 128-bit integer of minor units plus a currency code. No floats, no decimals, no silent overflow. A code can name any asset, from USD to TOKN.NET1.',
+    tag: 'Contract',
+    title: 'A public, versioned contract',
+    text: 'The protobuf contract is public. Within a major version it only grows, so a plugin built for it keeps working until the next major. A breaking change needs a recorded decision.',
   },
   {
-    tag: 'Tenancy',
-    title: 'Isolated by two layers',
-    text: 'Every row carries a tenant. Query filters in the application and row-level security in PostgreSQL both enforce it, and the database raises when the tenant is missing.',
+    tag: 'Ledgers',
+    title: 'Many plugins, one ledger',
+    text: 'Several plugins can post to the same ledger. Each entry carries an external ID, and plugins that share a ledger share its ID space.',
   },
   {
-    tag: 'Idempotency',
+    tag: 'Retries',
     title: 'Safe to resend',
-    text: 'Each append carries an external ID. Send the same content again and you get the stored entry back. Send different content and you get a conflict that names it.',
+    text: 'A plugin that loses a response sends the same entry under the same external ID and gets the stored entry back. It never creates a duplicate.',
   },
   {
-    tag: 'Periods',
-    title: 'Locked forward only',
-    text: 'A ledger’s locked-through date only moves ahead. The database refuses any append on or before it, so a closed period stays closed.',
+    tag: 'Balances',
+    title: 'Ask the core',
+    text: 'A plugin that shows a customer their balance, or decides whether a payment is covered, asks the core for an account’s balance on a date and gets debit and credit totals from one statement.',
   },
   {
-    tag: 'Privacy',
-    title: 'No personal data',
-    text: 'The core holds opaque IDs and amounts. No names, no email addresses, no identity. Who an ID belongs to is for a plugin to know.',
+    tag: 'Identity',
+    title: 'Personal data stays in plugins',
+    text: 'The core holds opaque IDs and amounts, and verifies credentials for plugins and machine clients. Names, email addresses and sign-in belong to the plugins that need them.',
   },
   {
-    tag: 'Plugins',
-    title: 'Extended over gRPC',
-    text: 'Anything beyond the core runs as a separate process against a public protobuf contract, so the core stays small and can be audited.',
+    tag: 'Assets',
+    title: 'Any asset',
+    text: 'A currency code can name any asset, from USD to a token on a network, so a plugin can account in whatever its business holds.',
   },
   {
-    tag: 'Connections',
-    title: 'Verified by default',
-    text: 'The core checks the PostgreSQL server’s certificate and host name unless told otherwise, and refuses a connection string that contains a password.',
+    tag: 'Open source',
+    title: 'Small and in the open',
+    text: 'A short list of responsibilities under Apache-2.0 on GitHub, so the core can be read, tested and trusted in full while the plugins around it change.',
   },
 ];
 ---
 
-<section class="mg-section" id="features">
+<section class="mg-section" id="plugins">
   <div class="mg-wrap">
     <header class="mg-section-head">
-      <p class="mg-kicker">What it guarantees</p>
-      <h2>Rules the database enforces, not just the code.</h2>
+      <p class="mg-kicker">The plugin ecosystem</p>
+      <h2>Build on the core instead of changing it.</h2>
       <p>
-        Accounting software earns trust by refusing things. These are the refusals the core makes, in code and again
-        in PostgreSQL.
+        The core does the part that must never be wrong and leaves every feature to a plugin. That keeps the core
+        small, and lets the system grow in whatever direction your business needs.
       </p>
     </header>
     <ul class="mg-features">

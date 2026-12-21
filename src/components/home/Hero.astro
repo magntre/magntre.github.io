@@ -1,36 +1,35 @@
 ---
-interface Line {
-  side: 'Debit' | 'Credit';
-  account: string;
-  currency: string;
-  amount: string;
+interface Plugin {
+  name: string;
+  x: number;
+  y: number;
+  yours?: boolean;
 }
 
-interface Total {
-  currency: string;
-  amount: string;
-}
+const width = 150;
+const height = 52;
+const left = 10;
+const right = 400;
+const rows = [20, 164, 308];
 
-interface Append {
-  sent: string;
-  answer: string;
-  tone: 'ok' | 'bad';
-}
+const plugins: Plugin[] = [
+  { name: 'Billing', x: left, y: rows[0] },
+  { name: 'Payments', x: right, y: rows[0] },
+  { name: 'Reporting', x: left, y: rows[1] },
+  { name: 'Customer portal', x: right, y: rows[1] },
+  { name: 'Integrations', x: left, y: rows[2] },
+  { name: 'Your plugin', x: right, y: rows[2], yours: true },
+];
 
-const lines: Line[] = [
-  { side: 'Debit', account: '9c1e…4a07', currency: 'USD', amount: '1 250 000' },
-  { side: 'Credit', account: 'e2b8…51d3', currency: 'USD', amount: '1 250 000' },
-  { side: 'Debit', account: '41f0…b9a2', currency: 'TOKN.NET1', amount: '2 500 000' },
-  { side: 'Credit', account: '77ad…0c36', currency: 'TOKN.NET1', amount: '2 500 000' },
-];
-const totals: Total[] = [
-  { currency: 'USD', amount: '1 250 000' },
-  { currency: 'TOKN.NET1', amount: '2 500 000' },
-];
-const appends: Append[] = [
-  { sent: 'same content', answer: 'repeat', tone: 'ok' },
-  { sent: 'other content', answer: 'conflict', tone: 'bad' },
-];
+const coreEdges = [160, 190, 220];
+const wires = plugins.map((plugin, index) => {
+  const fromLeft = plugin.x === left;
+  const startX = fromLeft ? plugin.x + width : plugin.x;
+  const endX = fromLeft ? 200 : 360;
+  return `M${startX} ${plugin.y + height / 2} L${endX} ${coreEdges[Math.floor(index / 2)]}`;
+});
+
+const contract = ['Any language over gRPC', 'Additive within a major version', 'SDKs coming soon'];
 ---
 
 <section class="mg-hero">
@@ -40,69 +39,53 @@ const appends: Append[] = [
         <span class="mg-pill">In development</span>
         <span>Open source accounting core</span>
       </p>
-      <h1>The ledger that can only be corrected, never edited.</h1>
+      <h1>A small accounting core. Everything else is a plugin.</h1>
       <p class="mg-lede">
-        Magntre Core is a small, strict, multi-tenant double-entry accounting core. It keeps the books and nothing
-        else. Everything else is a plugin.
+        Magntre Core keeps tenants, ledgers and a balanced journal, and nothing more. Billing, payments, reporting
+        and whatever your business needs run as separate plugins that talk to it over gRPC, written in any language.
+        You extend the system without changing the core.
       </p>
       <p class="mg-actions">
-        <a class="mg-button mg-button-primary" href="/core/operations/">Run the core</a>
+        <a class="mg-button mg-button-primary" href="#plugins">How plugins work</a>
         <a class="mg-button" href="https://github.com/magntre/core">View on GitHub</a>
       </p>
       <ul class="mg-facts" aria-label="Stack">
         <li>.NET 11</li>
         <li>PostgreSQL 19</li>
-        <li>gRPC plugins</li>
+        <li>Plugins in any language</li>
         <li>Apache-2.0</li>
       </ul>
     </div>
 
-    <figure class="mg-ledger" aria-label="A journal entry that balances in each currency">
-      <header class="mg-ledger-head">
-        <span class="mg-ledger-title">Journal entry</span>
-        <span class="mg-balanced"><i aria-hidden="true"></i>Balanced in every currency</span>
-      </header>
-      <dl class="mg-ledger-meta">
-        <div><dt>External ID</dt><dd>settle-7f3a-0412</dd></div>
-        <div><dt>Posting date</dt><dd>2026-12-22</dd></div>
-      </dl>
-      <div class="mg-scroll">
-        <table class="mg-lines">
-          <thead>
-            <tr><th>Side</th><th>Account</th><th>Currency</th><th class="mg-num">Amount</th></tr>
-          </thead>
-          <tbody>
-            {lines.map((line) => (
-              <tr>
-                <td class={line.side === 'Debit' ? 'mg-side mg-debit' : 'mg-side mg-credit'}>{line.side}</td>
-                <td>{line.account}</td>
-                <td>{line.currency}</td>
-                <td class="mg-num">{line.amount}</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            {totals.map((total) => (
-              <tr>
-                <th scope="row">{total.currency}</th>
-                <td colspan="3" class="mg-num">
-                  <span class="mg-debit">{total.amount}</span> = <span class="mg-credit">{total.amount}</span>
-                </td>
-              </tr>
-            ))}
-          </tfoot>
-        </table>
-      </div>
-      <ol class="mg-appends" aria-label="Appending the same external ID again">
-        <li><code>append settle-7f3a-0412</code><span class="mg-answer mg-answer-ok">stored</span></li>
-        {appends.map((append) => (
-          <li>
-            <code>append settle-7f3a-0412 <em>{append.sent}</em></code>
-            <span class={`mg-answer mg-answer-${append.tone}`}>{append.answer}</span>
-          </li>
-        ))}
-      </ol>
-      <figcaption>Accounts are opaque IDs. Amounts are 128-bit integers of minor units. No names, no floats.</figcaption>
+    <figure class="mg-card mg-hub mg-diagram">
+      <svg viewBox="0 0 560 380" role="img" aria-labelledby="mg-hub-title">
+        <title id="mg-hub-title">Plugins such as billing, payments and reporting connect to the core over gRPC. The core stores everything in PostgreSQL.</title>
+        <g class="mg-wire">
+          {wires.map((path) => <path d={path} />)}
+          <path d="M280 240 L280 306" />
+        </g>
+        <g class="mg-node mg-node-plugin">
+          {plugins.map((plugin) => (
+            <g class={plugin.yours ? 'mg-node-yours' : undefined}>
+              <rect x={plugin.x} y={plugin.y} width={width} height={height} rx="12" />
+              <text x={plugin.x + width / 2} y={plugin.y + 31}>{plugin.name}</text>
+            </g>
+          ))}
+        </g>
+        <g class="mg-node mg-node-core">
+          <rect x="200" y="140" width="160" height="100" rx="16" />
+          <text x="280" y="187" class="mg-node-name">Core</text>
+          <text x="280" y="210" class="mg-node-sub">journal · balances</text>
+        </g>
+        <g class="mg-node mg-node-store">
+          <rect x="210" y="306" width="140" height="48" rx="12" />
+          <text x="280" y="335">PostgreSQL 19</text>
+        </g>
+      </svg>
+      <ul class="mg-contract" aria-label="The plugin contract">
+        {contract.map((fact) => <li>{fact}</li>)}
+      </ul>
+      <figcaption>Examples of what a plugin can be. Each one is its own process.</figcaption>
     </figure>
   </div>
 </section>

@@ -18,7 +18,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Magntre',
-      description: 'Magntre Core is a small, strict, multi-tenant double-entry accounting core. Everything else is a plugin.',
+      description: 'Magntre Core is a small accounting core that grows by plugin. Everything beyond the ledger runs as a separate process over gRPC.',
       logo: { light: './src/assets/mark-light.svg', dark: './src/assets/mark-dark.svg', alt: '' },
       favicon: '/favicon.svg',
       customCss: [
