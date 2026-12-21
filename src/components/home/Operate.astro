@@ -1,0 +1,38 @@
+---
+import Pages from '../Pages.astro';
+---
+
+<section class="mg-section" id="operate">
+  <div class="mg-wrap mg-operate">
+    <div class="mg-operate-copy">
+      <p class="mg-kicker">For operators</p>
+      <h2>One executable. Help that works offline.</h2>
+      <p>
+        You run the core as a single program, <code>Magntre.Core.Server</code>. Its built-in help is the reference
+        for the roles, the environment variables, the order of an upgrade and every exit code. The pages below hold
+        what is too long for the help.
+      </p>
+      <pre class="mg-terminal" aria-label="Commands"><code><span class="mg-prompt">$</span> Magntre.Core.Server --help
+<span class="mg-prompt">$</span> Magntre.Core.Server migrate --help
+<span class="mg-prompt">$</span> Magntre.Core.Server check --help</code></pre>
+      <p class="mg-note">PostgreSQL 19 is the only supported version.</p>
+    </div>
+    <div class="mg-operate-pages">
+      <Pages />
+    </div>
+  </div>
+</section>
+
+<section class="mg-closing">
+  <div class="mg-wrap">
+    <h2>Read the code, run it, extend it.</h2>
+    <p>
+      Magntre is open source under the Apache-2.0 licence. Nothing is released yet, so these pages describe the
+      development version built from <code>main</code>, and a page can be ahead of, or differ from, any build you run.
+    </p>
+    <p class="mg-actions">
+      <a class="mg-button mg-button-primary" href="https://github.com/magntre/core">Magntre Core on GitHub</a>
+      <a class="mg-button" href="/core/operations/">Operator documentation</a>
+    </p>
+  </div>
+</section>

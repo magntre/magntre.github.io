@@ -12,6 +12,7 @@ export const approved = new Set([
   'CC0-1.0',
   'MPL-2.0',
   'LGPL-3.0-or-later',
+  'OFL-1.1',
 ]);
 
 export function isApproved(expression, allowed = approved) {

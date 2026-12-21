@@ -1,0 +1,77 @@
+---
+interface Feature {
+  tag: string;
+  title: string;
+  text: string;
+}
+
+const features: Feature[] = [
+  {
+    tag: 'Journal',
+    title: 'Append-only, enforced twice',
+    text: 'The database rejects every update, delete and truncate of the journal, whichever role runs it. A mistake is fixed by posting a reversing entry.',
+  },
+  {
+    tag: 'Balance',
+    title: 'Balanced per currency',
+    text: 'An entry is refused unless debits equal credits in each currency on its own. One entry can span currencies, and nothing is ever converted.',
+  },
+  {
+    tag: 'Money',
+    title: 'Exact amounts',
+    text: 'A 128-bit integer of minor units plus a currency code. No floats, no decimals, no silent overflow. A code can name any asset, from USD to TOKN.NET1.',
+  },
+  {
+    tag: 'Tenancy',
+    title: 'Isolated by two layers',
+    text: 'Every row carries a tenant. Query filters in the application and row-level security in PostgreSQL both enforce it, and the database raises when the tenant is missing.',
+  },
+  {
+    tag: 'Idempotency',
+    title: 'Safe to resend',
+    text: 'Each append carries an external ID. Send the same content again and you get the stored entry back. Send different content and you get a conflict that names it.',
+  },
+  {
+    tag: 'Periods',
+    title: 'Locked forward only',
+    text: 'A ledger’s locked-through date only moves ahead. The database refuses any append on or before it, so a closed period stays closed.',
+  },
+  {
+    tag: 'Privacy',
+    title: 'No personal data',
+    text: 'The core holds opaque IDs and amounts. No names, no email addresses, no identity. Who an ID belongs to is for a plugin to know.',
+  },
+  {
+    tag: 'Plugins',
+    title: 'Extended over gRPC',
+    text: 'Anything beyond the core runs as a separate process against a public protobuf contract, so the core stays small and can be audited.',
+  },
+  {
+    tag: 'Connections',
+    title: 'Verified by default',
+    text: 'The core checks the PostgreSQL server’s certificate and host name unless told otherwise, and refuses a connection string that contains a password.',
+  },
+];
+---
+
+<section class="mg-section" id="features">
+  <div class="mg-wrap">
+    <header class="mg-section-head">
+      <p class="mg-kicker">What it guarantees</p>
+      <h2>Rules the database enforces, not just the code.</h2>
+      <p>
+        Accounting software earns trust by refusing things. These are the refusals the core makes, in code and again
+        in PostgreSQL.
+      </p>
+    </header>
+    <ul class="mg-features">
+      {features.map((feature) => (
+        <li>
+          <span class="mg-tag">{feature.tag}</span>
+          <h3>{feature.title}</h3>
+          <p>{feature.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

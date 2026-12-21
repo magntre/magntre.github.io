@@ -1,8 +1,9 @@
 # Dependencies and licences
 
-The site is built from npm packages that run at build time only. None of them
-is part of the published pages, and nobody redistributes this repository's
-tooling, so the licence rule is wider than the one in core.
+The site is built from npm packages that run at build time only, apart from the
+two font packages below, whose font files are part of the published pages.
+Nobody redistributes this repository's tooling, so the licence rule is wider
+than the one in core.
 
 Every package in `package-lock.json`, direct or transitive, must carry one of
 these licences, and `npm test` fails otherwise (`scripts/licences.mjs`):
@@ -14,6 +15,10 @@ these licences, and `npm test` fails otherwise (`scripts/licences.mjs`):
 - `MPL-2.0` (the CSS build step) and `LGPL-3.0-or-later` (the image libraries
   that Astro installs as optional packages): copyleft on the library itself,
   used unmodified at build time and never shipped with the site.
+- `OFL-1.1`: the SIL Open Font License, carried by the font packages. It is a
+  licence for fonts, which this site serves to readers' browsers, and the fonts
+  are used unmodified. This site is documentation and not a product that anyone
+  redistributes, so its terms cost nothing here.
 
 A new direct dependency needs a reason in the table below. A new licence needs
 a line above and a reason in the pull request.
@@ -22,6 +27,8 @@ a line above and a reason in the pull request.
 |---|---|
 | `astro` | the static site generator, and the markdown renderer |
 | `@astrojs/starlight` | the documentation theme: navigation, search, dark mode |
+| `@fontsource-variable/geist` | the text font of the site, as a self-hosted variable font, so pages load no font from another host |
+| `@fontsource-variable/geist-mono` | the code and figure font, from the same source |
 
 `npm audit --audit-level=high` runs in every build. Moderate advisories in
 build tooling that never sees untrusted input do not block it.
