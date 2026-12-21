@@ -1,0 +1,28 @@
+#!/bin/sh
+# ./dev: runs the site's tool containers (see compose.yaml and AGENTS.md).
+#
+#   ./dev npm <args...>   npm, for example: ./dev npm ci, ./dev npm test
+#   ./dev preview         the site on http://127.0.0.1:4321 while you edit
+#
+# Arguments and the exit code pass through unchanged. Node never runs on the
+# host.
+set -eu
+
+root=$(cd "$(dirname "$0")" && pwd)
+
+if [ $# -eq 0 ]; then
+  echo "usage: ./dev <tool> [args...]   (tools: npm and preview)" >&2
+  exit 2
+fi
+
+case "$1" in
+  -*)
+    echo "dev: the first argument must be a tool name, not an option: $1" >&2
+    exit 2
+    ;;
+  preview)
+    exec docker compose -f "$root/compose.yaml" run --rm --service-ports "$@"
+    ;;
+esac
+
+exec docker compose -f "$root/compose.yaml" run --rm "$@"
