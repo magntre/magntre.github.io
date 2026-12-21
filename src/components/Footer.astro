@@ -8,7 +8,7 @@ const stamp = (stamps as Record<string, { repo: string; commit: string; time: st
 <Default />
 {
   stamp && (
-    <p>
+    <p class="build-stamp">
       Built from{' '}
       <a href={`https://github.com/${stamp.repo}/commit/${stamp.commit}`}>
         {stamp.repo}@{stamp.commit.slice(0, 7)}

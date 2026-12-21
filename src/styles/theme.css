@@ -129,9 +129,26 @@ h1#_top {
   letter-spacing: 0.01em;
 }
 
-footer p {
-  font-size: var(--sl-text-xs);
+.build-stamp {
+  margin-block-start: 2.5rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--mg-line);
+  font-size: var(--sl-text-2xs);
+  line-height: 1.5;
   color: var(--sl-color-gray-3);
+}
+
+.build-stamp a {
+  font-family: var(--__sl-font-mono);
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--sl-color-gray-5);
+  text-underline-offset: 0.2em;
+}
+
+.build-stamp a:hover {
+  color: var(--sl-color-text-accent);
+  text-decoration-color: currentColor;
 }
 
 :focus-visible {
