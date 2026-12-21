@@ -39,5 +39,5 @@ export function checkList(list) {
 }
 
 export function fetchPlan(list) {
-  return list.map((source) => [source.repo, source.folder, repositoryName(source.repo)].join('\t')).join('\n');
+  return list.map((source) => `${[source.repo, source.folder, repositoryName(source.repo)].join('\t')}\n`).join('');
 }

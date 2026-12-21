@@ -41,7 +41,11 @@ test('the label must not be empty and the list must be a list', () => {
 });
 
 test('the fetch plan has one tab-separated line per source', () => {
-  assert.equal(fetchPlan([entry]), 'magntre/core\tdocs/operations\tcore');
+  assert.equal(fetchPlan([entry]), 'magntre/core\tdocs/operations\tcore\n');
+});
+
+test('the fetch plan for no sources is empty', () => {
+  assert.equal(fetchPlan([]), '');
 });
 
 test('the sources.json in this repository is valid', () => {

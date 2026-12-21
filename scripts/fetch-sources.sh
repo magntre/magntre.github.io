@@ -13,6 +13,7 @@ mkdir .sources
 
 tab=$(printf '\t')
 while IFS="$tab" read -r repo folder name; do
+  [ -n "$repo" ] || continue
   if [ -d ".sources/$name/.git" ]; then
     git -C ".sources/$name" sparse-checkout add "$folder"
   else

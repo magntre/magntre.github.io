@@ -7,7 +7,7 @@ export async function run(root = '.') {
   const problems = checkList(list);
   if (problems.length === 0) {
     await mkdir(`${root}/.sources`, { recursive: true });
-    await writeFile(`${root}/.sources/plan.tsv`, `${fetchPlan(list)}\n`);
+    await writeFile(`${root}/.sources/plan.tsv`, fetchPlan(list));
   }
   return problems;
 }
