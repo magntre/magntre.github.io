@@ -28,6 +28,16 @@ their own repositories.
   `./dev npm run build` builds into `dist/`, and `./dev preview` serves the site
   on http://127.0.0.1:4321. CI runs the same commands through `./dev`, so a
   local build predicts CI.
+- `sources.json` lists the repositories whose pages are published, and
+  `docs/page-contract.md` is the contract their pages keep. `./scripts/fetch-sources.sh`
+  checks out the listed folders into `.sources/` (public repositories, shallow
+  and sparse, no credentials), and every build and preview then copies the
+  pages from there into `src/content/docs/<mount>/`. Those folders are
+  generated and ignored: pages of this repository go directly in
+  `src/content/docs/`. With no sources listed there is nothing to fetch.
+- Any problem with a source fails the whole run and nothing is deployed.
+  `promised-urls.txt` lists the URLs that released binaries print, and the build
+  fails if one is missing.
 - Tests use `node:test`, with no test packages.
 - The gate is a pull request with the `build` check passing. There is no review
   stamp here.

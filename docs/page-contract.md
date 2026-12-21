@@ -1,0 +1,38 @@
+# Page contract
+
+A repository that publishes pages here puts them in one folder (for example
+`docs/operations` in core) and keeps these rules. The build checks every page
+(`scripts/contract.mjs`) and fails the whole run on a breach, so a bad page
+stops the deploy and the last good site keeps serving. A source repository
+should run the same rules in its own tests, so the breach shows in its pull
+request and not in this repository's daily build.
+
+- The first line is `# Title`. There is no front matter. The title is the page
+  title, the sidebar entry and the page heading.
+- There is no raw HTML, and no `<` followed by a letter, outside code. Write
+  `<name>` in backticks. Use fenced code blocks: an indented block is not
+  recognised as code.
+- Links are relative and lead to a page (`.md`) or an image in the same folder,
+  or are `https:` or `mailto:` links, or `#fragment` links. A link to a file
+  outside the folder, an absolute path, or any other scheme is refused. This is
+  what keeps a page working on GitHub and on the site, which rewrites each page
+  link to its site URL.
+- Images are `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp`, in the same folder.
+- File and folder names are lowercase letters, digits and hyphens, so the page's
+  URL is its file name. `README.md` is the page of its folder.
+- No symbolic links anywhere in the folder.
+- No email address and no home directory path (`/Users/...`). Addresses at
+  `example.com`, `example.org`, `example.net`, `.example`, `.invalid`, `.test`
+  and `.localhost`, and `noreply@...`, are fine.
+- The folder holds at least one page.
+
+A URL that a released binary prints goes in `promised-urls.txt`, and the build
+fails if the site no longer has it. A page that is renamed or moved needs a
+`redirects.json` entry from the old URL to the new one.
+
+## Adding a source
+
+Add an entry to `sources.json` in a pull request: `repo` (`magntre/<name>`),
+`folder` (relative to the repository), `mount` (the URL path, for example
+`core/operations`) and `label` (the sidebar group). Only repositories in the
+`magntre` organisation can be listed.

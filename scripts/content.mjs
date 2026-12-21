@@ -1,0 +1,92 @@
+import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { collect } from './collect.mjs';
+import { bodyOf, checkPage, entryId, nameProblems, outputFile, rewriteLinks, titleOf } from './contract.mjs';
+import { checkList, repositoryName } from './sources.mjs';
+
+const stampTime = (now) => `${now.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+
+async function read(file) {
+  try {
+    return await readFile(file, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function run({ root = '.', now = new Date() } = {}) {
+  const list = JSON.parse(await readFile(path.join(root, 'sources.json'), 'utf8')).sources;
+  const problems = checkList(list);
+  if (problems.length > 0) {
+    return { problems };
+  }
+  const planned = [];
+  for (const source of list) {
+    const name = repositoryName(source.repo);
+    const where = `${source.repo}/${source.folder}`;
+    const folder = path.join(root, '.sources', name, source.folder);
+    const { files, problems: found } = await collect(folder);
+    problems.push(...found.map((problem) => `${where}: ${problem}`));
+    const pages = files.filter((file) => file.endsWith('.md'));
+    if (found.length === 0 && pages.length === 0) {
+      problems.push(`${where}: the folder has no pages`);
+    }
+    const commit = (await read(path.join(root, '.sources', `${name}.commit`)))?.trim() ?? '';
+    if (!/^[0-9a-f]{40}$/.test(commit)) {
+      problems.push(`${where}: no commit was recorded for the checkout`);
+    }
+    const known = new Set(files);
+    const loaded = [];
+    for (const file of files) {
+      problems.push(...nameProblems(file).map((problem) => `${source.repo}/${source.folder}/${problem}`));
+      if (file.endsWith('.md')) {
+        const text = await readFile(path.join(folder, file), 'utf8');
+        problems.push(...checkPage(text, file, known).map((problem) => `${source.repo}/${source.folder}/${problem}`));
+        loaded.push({ file, text });
+      }
+    }
+    planned.push({ source, folder, files, loaded, commit });
+  }
+  if (problems.length > 0) {
+    return { problems };
+  }
+
+  const docs = path.join(root, 'src', 'content', 'docs');
+  for (const entry of await readdir(docs, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      await rm(path.join(docs, entry.name), { recursive: true, force: true });
+    }
+  }
+  const stamps = {};
+  for (const { source, folder, files, loaded, commit } of planned) {
+    const known = new Set(files);
+    for (const { file, text } of loaded) {
+      const target = path.join(docs, source.mount, outputFile(file));
+      await mkdir(path.dirname(target), { recursive: true });
+      const body = rewriteLinks(bodyOf(text), file, source.mount, known);
+      await writeFile(target, `---\ntitle: ${JSON.stringify(titleOf(text))}\n---\n\n${body}`);
+      stamps[entryId(source.mount, file)] = { repo: source.repo, commit, time: stampTime(now) };
+    }
+    for (const file of files.filter((candidate) => !candidate.endsWith('.md'))) {
+      const target = path.join(docs, source.mount, file);
+      await mkdir(path.dirname(target), { recursive: true });
+      await copyFile(path.join(folder, file), target);
+    }
+  }
+  await mkdir(path.join(root, 'src', 'generated'), { recursive: true });
+  await writeFile(path.join(root, 'src', 'generated', 'stamps.json'), `${JSON.stringify(stamps, null, 2)}\n`);
+  return { problems: [], pages: Object.keys(stamps).length };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { problems, pages } = await run();
+  if (problems.length > 0) {
+    console.error(problems.join('\n'));
+    process.exit(1);
+  }
+  console.log(`content: ${pages} pulled pages`);
+}

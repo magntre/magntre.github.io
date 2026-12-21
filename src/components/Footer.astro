@@ -1,0 +1,19 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import stamps from '../generated/stamps.json';
+
+const stamp = (stamps as Record<string, { repo: string; commit: string; time: string }>)[Astro.locals.starlightRoute.id];
+---
+
+<Default />
+{
+  stamp && (
+    <p>
+      Built from{' '}
+      <a href={`https://github.com/${stamp.repo}/commit/${stamp.commit}`}>
+        {stamp.repo}@{stamp.commit.slice(0, 7)}
+      </a>{' '}
+      at {stamp.time}. This page describes the development version.
+    </p>
+  )
+}

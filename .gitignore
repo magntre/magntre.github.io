@@ -3,3 +3,6 @@ dist/
 .astro/
 .review/
 .claude/
+/.sources/
+/src/generated/
+/src/content/docs/*/
