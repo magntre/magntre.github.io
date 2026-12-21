@@ -1,13 +1,17 @@
 ---
-title: Magntre documentation
-description: Operator documentation for the Magntre projects.
+title: Magntre
+description: Magntre Core is a small, strict, multi-tenant double-entry accounting core. Everything else is a plugin.
 template: splash
 ---
 
-import Pages from '../../components/Pages.astro';
+import Hero from '../../components/home/Hero.astro';
+import Features from '../../components/home/Features.astro';
+import Boundary from '../../components/home/Boundary.astro';
+import Operate from '../../components/home/Operate.astro';
 
-These pages describe the development version of each project, built from its
-`main` branch. Nothing is released yet, so a page can be ahead of, or differ
-from, any build you run.
-
-<Pages />
+<div class="mg-home not-content">
+  <Hero />
+  <Features />
+  <Boundary />
+  <Operate />
+</div>

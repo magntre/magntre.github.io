@@ -6,7 +6,17 @@ const { sources } = JSON.parse(readFileSync('./sources.json', 'utf8'));
 const entries = await getCollection('docs');
 
 const address = (id: string) => `/${id.replace(/\/?index$/, '')}/`;
-const sections = sources.map((source: { label: string; mount: string }) => ({
+interface Page {
+  title: string;
+  href: string;
+}
+
+interface Section {
+  label: string;
+  pages: Page[];
+}
+
+const sections: Section[] = sources.map((source: { label: string; mount: string }) => ({
   label: source.label,
   pages: entries
     .filter((entry) => entry.id === source.mount || entry.id.startsWith(`${source.mount}/`))
@@ -16,13 +26,16 @@ const sections = sources.map((source: { label: string; mount: string }) => ({
 ---
 
 {
-  sections.map((section: { label: string; pages: { title: string; href: string }[] }) => (
-    <section>
-      <h2>{section.label}</h2>
+  sections.map((section) => (
+    <section class="mg-pages">
+      <h3>{section.label}</h3>
       <ul>
         {section.pages.map((page) => (
           <li>
-            <a href={page.href}>{page.title}</a>
+            <a href={page.href}>
+              <span class="mg-page-title">{page.title}</span>
+              <span class="mg-page-path">{page.href}</span>
+            </a>
           </li>
         ))}
       </ul>

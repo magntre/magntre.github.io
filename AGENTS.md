@@ -2,8 +2,9 @@
 
 Builds https://magntre.github.io/ from this repository and from the markdown
 that other repositories in the `magntre` organisation publish. Apache-2.0. The
-site holds operator pages only. Contributor docs, ADRs and domain docs stay in
-their own repositories.
+home page introduces the product and its features. Apart from that the site
+holds operator pages only. Contributor docs, ADRs and domain docs stay in their
+own repositories.
 
 ## Hard rules
 
@@ -12,6 +13,9 @@ their own repositories.
   That includes tool-generated identifiers such as session links.
 - Run `npm` and every other Node tool only through `./dev`, never on the host.
 - Do not add comments to code: names and structure should say it.
+- New code is TypeScript, including the Astro component frontmatter and the
+  site configuration. The existing `.mjs` scripts and tests stay as they are
+  until they are converted in a pull request of their own.
 - Only repositories in the `magntre` organisation are sources. A third-party
   plugin repository is never published here.
 - Every action in a workflow is pinned to a full commit sha, every checkout
@@ -39,6 +43,27 @@ their own repositories.
   `promised-urls.txt` lists the URLs that released binaries print, and the build
   fails if one is missing.
 - Tests use `node:test`, with no test packages.
+
+## Design
+
+- The home page is `src/content/docs/index.mdx`. It only places the components
+  in `src/components/home/` (hero, features, boundary, operate), and each holds
+  its own copy and data. The copy states facts the core's own documentation
+  states, and a claim about the product changes there first.
+- `src/styles/theme.css` holds the palette, the fonts and the polish for every
+  page, and `src/styles/home.css` holds the home page only. Both are listed in
+  `customCss` in `astro.config.ts`. Colours come from the tokens at the top of
+  `theme.css`, in the light and the dark theme, and the stylesheets set no
+  literal colour of their own.
+- Components of the home page sit inside a `not-content` wrapper, so the
+  Starlight article styles do not reach them. A rule in `theme.css` that styles
+  article content excludes `.not-content *`.
+- The fonts are Geist and Geist Mono, from the `@fontsource-variable` packages
+  (`docs/dependencies.md`). Pages load no font from another host.
+- The home page keeps working at phone width and without motion: an animation
+  stops under `prefers-reduced-motion`. Look at both themes and a phone width
+  before a design change, in a browser that runs in a container, never on the
+  host.
 - The gate is a pull request with the `build` check passing. There is no review
   stamp here.
 

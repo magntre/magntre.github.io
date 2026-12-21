@@ -1,0 +1,108 @@
+---
+interface Line {
+  side: 'Debit' | 'Credit';
+  account: string;
+  currency: string;
+  amount: string;
+}
+
+interface Total {
+  currency: string;
+  amount: string;
+}
+
+interface Append {
+  sent: string;
+  answer: string;
+  tone: 'ok' | 'bad';
+}
+
+const lines: Line[] = [
+  { side: 'Debit', account: '9c1e…4a07', currency: 'USD', amount: '1 250 000' },
+  { side: 'Credit', account: 'e2b8…51d3', currency: 'USD', amount: '1 250 000' },
+  { side: 'Debit', account: '41f0…b9a2', currency: 'TOKN.NET1', amount: '2 500 000' },
+  { side: 'Credit', account: '77ad…0c36', currency: 'TOKN.NET1', amount: '2 500 000' },
+];
+const totals: Total[] = [
+  { currency: 'USD', amount: '1 250 000' },
+  { currency: 'TOKN.NET1', amount: '2 500 000' },
+];
+const appends: Append[] = [
+  { sent: 'same content', answer: 'repeat', tone: 'ok' },
+  { sent: 'other content', answer: 'conflict', tone: 'bad' },
+];
+---
+
+<section class="mg-hero">
+  <div class="mg-wrap mg-hero-grid">
+    <div class="mg-hero-copy">
+      <p class="mg-eyebrow">
+        <span class="mg-pill">In development</span>
+        <span>Open source accounting core</span>
+      </p>
+      <h1>The ledger that can only be corrected, never edited.</h1>
+      <p class="mg-lede">
+        Magntre Core is a small, strict, multi-tenant double-entry accounting core. It keeps the books and nothing
+        else. Everything else is a plugin.
+      </p>
+      <p class="mg-actions">
+        <a class="mg-button mg-button-primary" href="/core/operations/">Run the core</a>
+        <a class="mg-button" href="https://github.com/magntre/core">View on GitHub</a>
+      </p>
+      <ul class="mg-facts" aria-label="Stack">
+        <li>.NET 11</li>
+        <li>PostgreSQL 19</li>
+        <li>gRPC plugins</li>
+        <li>Apache-2.0</li>
+      </ul>
+    </div>
+
+    <figure class="mg-ledger" aria-label="A journal entry that balances in each currency">
+      <header class="mg-ledger-head">
+        <span class="mg-ledger-title">Journal entry</span>
+        <span class="mg-balanced"><i aria-hidden="true"></i>Balanced in every currency</span>
+      </header>
+      <dl class="mg-ledger-meta">
+        <div><dt>External ID</dt><dd>settle-7f3a-0412</dd></div>
+        <div><dt>Posting date</dt><dd>2026-12-22</dd></div>
+      </dl>
+      <div class="mg-scroll">
+        <table class="mg-lines">
+          <thead>
+            <tr><th>Side</th><th>Account</th><th>Currency</th><th class="mg-num">Amount</th></tr>
+          </thead>
+          <tbody>
+            {lines.map((line) => (
+              <tr>
+                <td class={line.side === 'Debit' ? 'mg-side mg-debit' : 'mg-side mg-credit'}>{line.side}</td>
+                <td>{line.account}</td>
+                <td>{line.currency}</td>
+                <td class="mg-num">{line.amount}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            {totals.map((total) => (
+              <tr>
+                <th scope="row">{total.currency}</th>
+                <td colspan="3" class="mg-num">
+                  <span class="mg-debit">{total.amount}</span> = <span class="mg-credit">{total.amount}</span>
+                </td>
+              </tr>
+            ))}
+          </tfoot>
+        </table>
+      </div>
+      <ol class="mg-appends" aria-label="Appending the same external ID again">
+        <li><code>append settle-7f3a-0412</code><span class="mg-answer mg-answer-ok">stored</span></li>
+        {appends.map((append) => (
+          <li>
+            <code>append settle-7f3a-0412 <em>{append.sent}</em></code>
+            <span class={`mg-answer mg-answer-${append.tone}`}>{append.answer}</span>
+          </li>
+        ))}
+      </ol>
+      <figcaption>Accounts are opaque IDs. Amounts are 128-bit integers of minor units. No names, no floats.</figcaption>
+    </figure>
+  </div>
+</section>
