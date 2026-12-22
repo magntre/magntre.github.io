@@ -1,10 +1,10 @@
 {
   "sources": [
     {
-      "repo": "magntre/core",
+      "repo": "magntre/ledger",
       "folder": "docs/operations",
-      "mount": "core/operations",
-      "label": "Core: operations"
+      "mount": "ledger/operations",
+      "label": "Ledger: operations"
     }
   ]
 }

@@ -3,13 +3,13 @@
 The site is built from npm packages that run at build time only, apart from the
 two font packages below, whose font files are part of the published pages.
 Nobody redistributes this repository's tooling, so the licence rule is wider
-than the one in core.
+than the one in the ledger.
 
 Every package in `package-lock.json`, direct or transitive, must carry one of
 these licences, and `npm test` fails otherwise (`scripts/licences.mjs`):
 
 - `Apache-2.0`, `MIT`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `PostgreSQL`: the
-  list core uses.
+  list the ledger uses.
 - `0BSD`, `BlueOak-1.0.0`, `CC0-1.0`: permissive, and carried by small
   utilities the generator needs.
 - `MPL-2.0` (the CSS build step) and `LGPL-3.0-or-later` (the image libraries
