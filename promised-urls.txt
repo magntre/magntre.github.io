@@ -1,1 +1,1 @@
-/core/operations/postgres-setup/
+/ledger/operations/postgres-setup/

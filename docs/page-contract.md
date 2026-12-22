@@ -1,7 +1,7 @@
 # Page contract
 
 A repository that publishes pages here puts them in one folder (for example
-`docs/operations` in core) and keeps these rules. The build checks every page
+`docs/operations` in the ledger) and keeps these rules. The build checks every page
 (`scripts/contract.mjs`) and fails the whole run on a breach, so a bad page
 stops the deploy and the last good site keeps serving. A source repository
 should run the same rules in its own tests, so the breach shows in its pull
@@ -34,5 +34,5 @@ fails if the site no longer has it. A page that is renamed or moved needs a
 
 Add an entry to `sources.json` in a pull request: `repo` (`magntre/<name>`),
 `folder` (relative to the repository), `mount` (the URL path, for example
-`core/operations`) and `label` (the sidebar group). Only repositories in the
+`ledger/operations`) and `label` (the sidebar group). Only repositories in the
 `magntre` organisation can be listed.
