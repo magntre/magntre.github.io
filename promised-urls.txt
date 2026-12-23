@@ -1,1 +1,2 @@
 /ledger/operations/postgres-setup/
+/ledger/operations/serve-setup/
