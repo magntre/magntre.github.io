@@ -32,3 +32,8 @@ a line above and a reason in the pull request.
 
 `npm audit --audit-level=high` runs in every build. Moderate advisories in
 build tooling that never sees untrusted input do not block it.
+
+`package.json` overrides two dependencies of `svgo`, `css-select` and
+`css-what`, with newer major versions than `svgo` declares, because the ones it
+declares have advisories with no fix in their own major. Remove the override
+once `svgo` depends on the newer versions.
