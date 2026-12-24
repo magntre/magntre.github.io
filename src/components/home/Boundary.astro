@@ -1,35 +1,32 @@
 ---
 const inCore: string[] = [
-  'Tenants',
-  'Ledgers',
-  'Chart of accounts',
-  'Append-only journal',
-  'Balances',
-  'Period locking',
-  'Idempotency keys',
-  'Credential verification',
-  'Plugin registry',
+  'Authenticating plugins and machine clients',
+  'Holding what you grant, tenant by tenant',
+  'Issuing short-lived tokens',
+  'Publishing the keys that check them',
+  'Saying what a caller may call, and where',
+  'Test vectors for token verifiers',
 ];
 
 const inPlugins: string[] = [
-  'Billing and invoicing',
-  'Payments',
-  'Reporting',
-  'Sign-in and user accounts',
-  'Customer portals',
-  'Links to other systems',
-  'Your own business rules',
+  'Its own methods and data',
+  'What each of its scopes holds',
+  'Checking every call it receives',
+  'Enforcing restrictions',
+  'Sign-in and users',
+  'Everything else you build',
 ];
 ---
 
 <section class="mg-section mg-section-tint" id="boundary">
   <div class="mg-wrap">
     <header class="mg-section-head">
-      <p class="mg-kicker">Small on purpose</p>
+      <p class="mg-kicker">A small core</p>
       <h2>If a feature is not on the core list, it is a plugin.</h2>
       <p>
-        The core is internal and end users never reach it. It does these nine things. Anything you want to add goes
-        on the other side of the line.
+        The core is not in the path of a call between plugins. Every token comes from it, though: it has to be
+        running, and whoever controls it controls who gets one. It knows machines, not people: signing people in is a
+        plugin’s job.
       </p>
     </header>
     <div class="mg-split">
@@ -44,7 +41,6 @@ const inPlugins: string[] = [
         <ul class="mg-checklist">
           {inPlugins.map((item) => <li>{item}</li>)}
         </ul>
-        <p class="mg-note">Examples. A plugin can be anything the core does not do.</p>
       </div>
     </div>
   </div>

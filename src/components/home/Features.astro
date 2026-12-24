@@ -7,61 +7,61 @@ interface Feature {
 
 const features: Feature[] = [
   {
-    tag: 'Architecture',
-    title: 'Everything else is a plugin',
-    text: 'Billing, payments, reporting, sign-in and whatever else you need run as separate processes that talk to the core over gRPC. Add one, change one or retire one without touching the core.',
+    tag: 'Decentralised',
+    title: 'Plugins call each other directly',
+    text: 'Nothing sits between them. A call carries a short-lived token, and the called plugin checks it itself.',
+  },
+  {
+    tag: 'Extensible',
+    title: 'Swap a plugin, or add one',
+    text: 'Replace a plugin with another that serves the same contract, or add one that does something new. The core needs a change of configuration, not of code.',
   },
   {
     tag: 'Languages',
-    title: 'Build in any language',
-    text: 'A plugin only has to speak gRPC, so write it in the language your team already uses. SDKs for popular languages are coming soon.',
+    title: 'Write it in any language',
+    text: 'A plugin needs gRPC and post-quantum TLS, which not every language’s libraries have yet. SDKs are coming soon.',
   },
   {
-    tag: 'Contract',
-    title: 'A public, versioned contract',
-    text: 'The protobuf contract is public. Within a major version it only grows, so a plugin built for it keeps working until the next major. A breaking change needs a recorded decision.',
+    tag: 'Permissions',
+    title: 'Plugins define what can be granted',
+    text: 'A permission is a scope of a plugin. The plugin says which of its methods each scope holds, so whoever knows the methods says what it means.',
   },
   {
-    tag: 'Ledgers',
-    title: 'Many plugins, one ledger',
-    text: 'Several plugins can post to the same ledger. Each entry carries an external ID, and plugins that share a ledger share its ID space.',
+    tag: 'Grants',
+    title: 'Nothing is allowed until you grant it',
+    text: 'You grant permissions to callers, tenant by tenant, in one configuration file. The core issues no token for anything else.',
   },
   {
-    tag: 'Retries',
-    title: 'Safe to resend',
-    text: 'A plugin that loses a response sends the same entry under the same external ID and gets the stored entry back. It never creates a duplicate.',
+    tag: 'Restrictions',
+    title: 'Hold a caller to some values',
+    text: 'A grant can hold a caller to some values, such as names with a given start. The token carries the restriction, and enforcing it is the called plugin’s job.',
   },
   {
-    tag: 'Balances',
-    title: 'Ask the core',
-    text: 'A plugin that shows a customer their balance, or decides whether a payment is covered, asks the core for an account’s balance on a date and gets debit and credit totals from one statement.',
+    tag: 'Tokens',
+    title: 'Short-lived and narrow',
+    text: 'A token names one plugin and one tenant, lists the methods it allows and lives at most five minutes.',
   },
   {
-    tag: 'Identity',
-    title: 'Personal data stays in plugins',
-    text: 'The core holds opaque IDs and amounts, and verifies credentials for plugins and machine clients. Names, email addresses and sign-in belong to the plugins that need them.',
-  },
-  {
-    tag: 'Assets',
-    title: 'Any asset',
-    text: 'A currency code can name any asset, from USD to a token on a network, so a plugin can account in whatever its business holds.',
+    tag: 'Security',
+    title: 'Post-quantum from the start',
+    text: 'Tokens are signed with ML-DSA-87. The core’s connections are TLS 1.3 with ML-KEM-1024, and the specification requires the same between plugins.',
   },
   {
     tag: 'Open source',
-    title: 'Small and in the open',
-    text: 'A short list of responsibilities under Apache-2.0 on GitHub, so the core can be read, tested and trusted in full while the plugins around it change.',
+    title: 'A base for anything',
+    text: 'The core knows nothing about what plugins do, so the same building blocks serve whatever you make with them. Apache-2.0.',
   },
 ];
 ---
 
-<section class="mg-section" id="plugins">
+<section class="mg-section" id="how">
   <div class="mg-wrap">
     <header class="mg-section-head">
-      <p class="mg-kicker">The plugin ecosystem</p>
-      <h2>Build on the core instead of changing it.</h2>
+      <p class="mg-kicker">How it works</p>
+      <h2>Building blocks, not one system to take whole.</h2>
       <p>
-        The core does the part that must never be wrong and leaves every feature to a plugin. That keeps the core
-        small, and lets the system grow in whatever direction your business needs.
+        Each plugin is its own service with its own job. Use the ones there are, replace the ones that do not fit and
+        write what is missing.
       </p>
     </header>
     <ul class="mg-features">

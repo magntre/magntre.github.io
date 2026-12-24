@@ -1,5 +1,5 @@
 ---
-interface Plugin {
+interface Node {
   name: string;
   x: number;
   y: number;
@@ -8,28 +8,18 @@ interface Plugin {
 
 const width = 150;
 const height = 52;
-const left = 10;
-const right = 400;
-const rows = [20, 164, 308];
 
-const plugins: Plugin[] = [
-  { name: 'Billing', x: left, y: rows[0] },
-  { name: 'Payments', x: right, y: rows[0] },
-  { name: 'Reporting', x: left, y: rows[1] },
-  { name: 'Customer portal', x: right, y: rows[1] },
-  { name: 'Integrations', x: left, y: rows[2] },
-  { name: 'Your plugin', x: right, y: rows[2], yours: true },
+const plugins: Node[] = [
+  { name: 'Ledger', x: 10, y: 150 },
+  { name: 'Billing', x: 400, y: 150 },
+  { name: 'Reporting', x: 70, y: 300 },
+  { name: 'Your plugin', x: 340, y: 300, yours: true },
 ];
 
-const coreEdges = [160, 190, 220];
-const wires = plugins.map((plugin, index) => {
-  const fromLeft = plugin.x === left;
-  const startX = fromLeft ? plugin.x + width : plugin.x;
-  const endX = fromLeft ? 200 : 360;
-  return `M${startX} ${plugin.y + height / 2} L${endX} ${coreEdges[Math.floor(index / 2)]}`;
-});
-
-const contract = ['Any language over gRPC', 'Additive within a major version', 'SDKs coming soon'];
+const calls = ['M160 176 H400', 'M85 202 L145 300', 'M475 202 L415 300', 'M220 326 H340'];
+const fromCore = ['M222 88 L85 150', 'M338 88 L475 150', 'M258 88 L160 300', 'M302 88 L400 300'];
+const legend = ['Solid: calls between plugins', 'Dashed: tokens and addresses'];
+const facts = ['Plugins in any language', 'SDKs coming soon', 'gRPC', 'Apache-2.0'];
 ---
 
 <section class="mg-hero">
@@ -37,32 +27,43 @@ const contract = ['Any language over gRPC', 'Additive within a major version', '
     <div class="mg-hero-copy">
       <p class="mg-eyebrow">
         <span class="mg-pill">In development</span>
-        <span>Open source accounting core</span>
+        <span>Open source, decentralised, extensible</span>
       </p>
-      <h1>A small accounting core. Everything else is a plugin.</h1>
+      <h1>Build your system from parts you can swap.</h1>
       <p class="mg-lede">
-        Magntre Core keeps tenants, ledgers and a balanced journal, and nothing more. Billing, payments, reporting
-        and whatever your business needs run as separate plugins that talk to it over gRPC, written in any language.
-        You extend the system without changing the core.
+        Magntre is a decentralised system of plugins: separate services that call each other directly. Each plugin
+        defines its own permissions and checks every call. A small core keeps track of the plugins, says where they
+        are and issues the permissions you grant. Replace any plugin with your own, or add one that does something
+        new, in any language.
       </p>
       <p class="mg-actions">
-        <a class="mg-button mg-button-primary" href="#plugins">How plugins work</a>
-        <a class="mg-button" href="https://github.com/magntre/ledger">View on GitHub</a>
+        <a class="mg-button mg-button-primary" href="#how">How it works</a>
+        <a class="mg-button" href="https://github.com/magntre">View on GitHub</a>
       </p>
-      <ul class="mg-facts" aria-label="Stack">
-        <li>.NET 11</li>
-        <li>PostgreSQL 19</li>
-        <li>Plugins in any language</li>
-        <li>Apache-2.0</li>
+      <p class="mg-note">
+        Early development: nothing is released yet.{' '}
+        <a href="https://github.com/magntre/core#readme">The core's README</a> says what does not work yet.
+      </p>
+      <ul class="mg-facts" aria-label="Facts">
+        {facts.map((fact) => <li>{fact}</li>)}
       </ul>
     </div>
 
     <figure class="mg-card mg-hub mg-diagram">
-      <svg viewBox="0 0 560 380" role="img" aria-labelledby="mg-hub-title">
-        <title id="mg-hub-title">Plugins such as billing, payments and reporting connect to the core over gRPC. The core stores everything in PostgreSQL.</title>
+      <svg viewBox="0 0 560 366" role="img" aria-labelledby="mg-hub-title">
+        <title id="mg-hub-title">
+          Plugins call each other directly. Each gets its tokens and the addresses of others from the core.
+        </title>
         <g class="mg-wire">
-          {wires.map((path) => <path d={path} />)}
-          <path d="M280 240 L280 306" />
+          {fromCore.map((path) => <path d={path} />)}
+        </g>
+        <g class="mg-call">
+          {calls.map((path) => <path d={path} />)}
+        </g>
+        <g class="mg-node mg-node-core">
+          <rect x="190" y="10" width="180" height="78" rx="16" />
+          <text x="280" y="46" class="mg-node-name">Core</text>
+          <text x="280" y="70" class="mg-node-sub">registry · tokens</text>
         </g>
         <g class="mg-node mg-node-plugin">
           {plugins.map((plugin) => (
@@ -72,20 +73,11 @@ const contract = ['Any language over gRPC', 'Additive within a major version', '
             </g>
           ))}
         </g>
-        <g class="mg-node mg-node-core">
-          <rect x="200" y="140" width="160" height="100" rx="16" />
-          <text x="280" y="187" class="mg-node-name">Core</text>
-          <text x="280" y="210" class="mg-node-sub">journal · balances</text>
-        </g>
-        <g class="mg-node mg-node-store">
-          <rect x="210" y="306" width="140" height="48" rx="12" />
-          <text x="280" y="335">PostgreSQL 19</text>
-        </g>
       </svg>
-      <ul class="mg-contract" aria-label="The plugin contract">
-        {contract.map((fact) => <li>{fact}</li>)}
+      <ul class="mg-contract" aria-label="Legend">
+        {legend.map((entry) => <li>{entry}</li>)}
       </ul>
-      <figcaption>Examples of what a plugin can be. Each one is its own process.</figcaption>
+      <figcaption>The ledger is being built. The others are examples of what a plugin can be.</figcaption>
     </figure>
   </div>
 </section>

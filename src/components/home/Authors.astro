@@ -1,0 +1,40 @@
+---
+interface Contract {
+  title: string;
+  path: string;
+}
+
+const repository = 'https://github.com/magntre/core';
+
+const contracts: Contract[] = [
+  { title: 'Token specification', path: 'blob/main/docs/spec/token.md' },
+  { title: 'Core API', path: 'blob/main/docs/spec/api.md' },
+  { title: 'Proto files', path: 'tree/main/proto' },
+  { title: 'Test vectors for verifiers', path: 'tree/main/docs/spec/vectors' },
+];
+---
+
+<section class="mg-section mg-section-tint" id="authors">
+  <div class="mg-wrap mg-operate">
+    <div class="mg-operate-copy">
+      <p class="mg-kicker">For plugin authors</p>
+      <h2>Write your own.</h2>
+      <p>
+        These are the contracts a plugin is built against, in any language. They describe the development version and
+        can be ahead of the code.
+      </p>
+    </div>
+    <div class="mg-pages">
+      <ul>
+        {contracts.map((contract) => (
+          <li>
+            <a href={`${repository}/${contract.path}`}>
+              <span class="mg-page-title">{contract.title}</span>
+              <span class="mg-page-path">magntre/core/{contract.path.split('/').slice(2).join('/')}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
