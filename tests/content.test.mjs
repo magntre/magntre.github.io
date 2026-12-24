@@ -22,6 +22,7 @@ beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), 'site-'));
   await put('src/content/docs/index.md', '---\ntitle: Home\n---\n');
   await put('.sources/core.commit', `${commit}\n`);
+  await put('.sources/core.files', 'docs\ndocs/spec\ndocs/spec/api.md\ndocs/operations/README.md\n');
   await configure([core]);
 });
 
@@ -44,6 +45,29 @@ test('pages are copied under the mount with a title, rewritten links and a stamp
   const stamps = JSON.parse(await readFile(path.join(root, 'src/generated/stamps.json'), 'utf8'));
   assert.deepEqual(stamps['core/operations/postgres-setup'], { repo: 'magntre/core', commit, time: '2026-12-21 09:05 UTC' });
   assert.deepEqual(Object.keys(stamps).sort(), ['core/operations', 'core/operations/postgres-setup']);
+});
+
+test('a link to another file of the repository leads to it at the built commit', async () => {
+  await put('.sources/core/docs/operations/README.md', '# Operations\n\n[api](../spec/api.md#mint) [all](../spec/)\n');
+
+  assert.deepEqual((await run({ root, now })).problems, []);
+  assert.equal(
+    await readFile(path.join(root, 'src/content/docs/core/operations/index.md'), 'utf8'),
+    `---\ntitle: "Operations"\n---\n\n[api](https://github.com/magntre/core/blob/${commit}/docs/spec/api.md#mint) [all](https://github.com/magntre/core/blob/${commit}/docs/spec)\n`,
+  );
+});
+
+test('a link to a file that the repository does not have fails the run', async () => {
+  await put('.sources/core/docs/operations/README.md', '# Operations\n\n[x](../spec/gone.md) [y](missing.md) [z](../../../x.md)\n');
+
+  assert.equal((await run({ root, now })).problems.length, 3);
+});
+
+test('a source whose commits are SHA-256 is accepted', async () => {
+  await put('.sources/core.commit', `${'b'.repeat(64)}\n`);
+  await put('.sources/core/docs/operations/README.md', '# Operations\n');
+
+  assert.deepEqual(await run({ root, now }), { problems: [], pages: 1 });
 });
 
 test('images are copied beside the pages', async () => {
@@ -89,6 +113,7 @@ test('a missing folder, an empty folder and a missing commit each fail the run',
 test('problems from every page and source are reported together', async () => {
   await configure([core, { repo: 'magntre/ui', folder: 'docs/operations', mount: 'ui/operations', label: 'UI' }]);
   await put('.sources/ui.commit', `${commit}\n`);
+  await put('.sources/ui.files', '');
   await put('.sources/core/docs/operations/README.md', 'no title\n');
   await put('.sources/core/docs/operations/Bad_Name.md', '# T\n');
   await put('.sources/ui/docs/operations/README.md', '# T\n\n<script></script>\n');

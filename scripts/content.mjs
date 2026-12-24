@@ -36,20 +36,29 @@ export async function run({ root = '.', now = new Date() } = {}) {
       problems.push(`${where}: the folder has no pages`);
     }
     const commit = (await read(path.join(root, '.sources', `${name}.commit`)))?.trim() ?? '';
-    if (!/^[0-9a-f]{40}$/.test(commit)) {
+    if (!/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(commit)) {
       problems.push(`${where}: no commit was recorded for the checkout`);
     }
+    const tree = await read(path.join(root, '.sources', `${name}.files`));
+    if (tree === null) {
+      problems.push(`${where}: no file list was recorded for the checkout`);
+    }
+    const repository = {
+      folder: source.folder,
+      files: new Set((tree ?? '').split('\n')),
+      url: `https://github.com/${source.repo}/blob/${commit}`,
+    };
     const known = new Set(files);
     const loaded = [];
     for (const file of files) {
       problems.push(...nameProblems(file).map((problem) => `${source.repo}/${source.folder}/${problem}`));
       if (file.endsWith('.md')) {
         const text = await readFile(path.join(folder, file), 'utf8');
-        problems.push(...checkPage(text, file, known).map((problem) => `${source.repo}/${source.folder}/${problem}`));
+        problems.push(...checkPage(text, file, known, repository).map((problem) => `${source.repo}/${source.folder}/${problem}`));
         loaded.push({ file, text });
       }
     }
-    planned.push({ source, folder, files, loaded, commit });
+    planned.push({ source, folder, files, loaded, commit, repository });
   }
   if (problems.length > 0) {
     return { problems };
@@ -62,12 +71,12 @@ export async function run({ root = '.', now = new Date() } = {}) {
     }
   }
   const stamps = {};
-  for (const { source, folder, files, loaded, commit } of planned) {
+  for (const { source, folder, files, loaded, commit, repository } of planned) {
     const known = new Set(files);
     for (const { file, text } of loaded) {
       const target = path.join(docs, source.mount, outputFile(file));
       await mkdir(path.dirname(target), { recursive: true });
-      const body = rewriteLinks(bodyOf(text), file, source.mount, known);
+      const body = rewriteLinks(bodyOf(text), file, source.mount, known, repository);
       await writeFile(target, `---\ntitle: ${JSON.stringify(titleOf(text))}\n---\n\n${body}`);
       stamps[entryId(source.mount, file)] = { repo: source.repo, commit, time: stampTime(now) };
     }

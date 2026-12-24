@@ -39,6 +39,15 @@ test('links must lead to a page or image in the same folder', () => {
   assert.deepEqual(problemsOf('# T\n\n![x](tls/shot.png) [y](https://example.com) [z](mailto:a@example.com) [w](#top)\n\n[ref]: README.md\n'), []);
 });
 
+test('a link may lead to another file of the repository, and an image may not', () => {
+  const repository = { folder: 'docs/operations', files: new Set(['docs/spec/api.md', 'docs/spec/shot.png', 'docs/operations/example.json']) };
+  const problems = (text) => checkPage(text, 'README.md', files, repository);
+  assert.deepEqual(problems('# T\n\n[x](../spec/api.md) [y](example.json)\n\n[ref]: ../spec/api.md\n'), []);
+  assert.equal(problems('# T\n\n![x](../spec/shot.png)\n').length, 1);
+  assert.equal(problems('# T\n\n[ref]: ../spec/shot.png\n').length, 1);
+  assert.equal(problems('# T\n\n[x](../spec/gone.md)\n').length, 1);
+});
+
 test('links inside code are not checked', () => {
   assert.deepEqual(problemsOf('# T\n\n`[x](missing.md)`\n\n```\n[x](missing.md)\n```\n'), []);
 });

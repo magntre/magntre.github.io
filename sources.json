@@ -5,6 +5,12 @@
       "folder": "docs/operations",
       "mount": "ledger/operations",
       "label": "Ledger: operations"
+    },
+    {
+      "repo": "magntre/core",
+      "folder": "docs/operator",
+      "mount": "core/operations",
+      "label": "Core: operations"
     }
   ]
 }
