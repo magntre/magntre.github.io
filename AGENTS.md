@@ -3,8 +3,11 @@
 Builds https://magntre.github.io/ from this repository and from the markdown
 that other repositories in the `magntre` organisation publish. Apache-2.0. The
 home page introduces the Magntre system as a whole, not one of its projects.
-Apart from that the site holds operator pages only. Contributor docs, ADRs and domain docs stay in their
-own repositories.
+Apart from that the site has a section for each product, with guides for the
+people who use it and pages for the people who run it. Developers of plugins
+have a place in that structure and no pages of their own yet. A product with
+nothing to read gets no section. Contributor docs, ADRs and domain docs stay in
+their own repositories.
 
 ## Hard rules
 

@@ -16,7 +16,7 @@ const put = async (file, text) => {
   await writeFile(path.join(root, file), text);
 };
 const configure = (sources) => put('sources.json', JSON.stringify({ sources }));
-const core = { repo: 'magntre/core', folder: 'docs/operations', mount: 'core/operations', label: 'Core' };
+const core = { repo: 'magntre/core', folder: 'docs/operations', mount: 'core/operations', product: 'Core', label: 'Operations' };
 
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), 'site-'));
@@ -111,7 +111,7 @@ test('a missing folder, an empty folder and a missing commit each fail the run',
 });
 
 test('problems from every page and source are reported together', async () => {
-  await configure([core, { repo: 'magntre/ui', folder: 'docs/operations', mount: 'ui/operations', label: 'UI' }]);
+  await configure([core, { repo: 'magntre/ui', folder: 'docs/operations', mount: 'ui/operations', product: 'UI', label: 'Operations' }]);
   await put('.sources/ui.commit', `${commit}\n`);
   await put('.sources/ui.files', '');
   await put('.sources/core/docs/operations/README.md', 'no title\n');

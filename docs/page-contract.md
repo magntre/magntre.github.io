@@ -35,5 +35,7 @@ fails if the site no longer has it. A page that is renamed or moved needs a
 
 Add an entry to `sources.json` in a pull request: `repo` (`magntre/<name>`),
 `folder` (relative to the repository), `mount` (the URL path, for example
-`ledger/operations`) and `label` (the sidebar group). Only repositories in the
-`magntre` organisation can be listed.
+`ledger/operations`), `product` (the sidebar group, for example `Ledger`) and
+`label` (the heading within it, for example `Operations`). Products appear in the
+order in which the list first names them. Only repositories in the `magntre`
+organisation can be listed.
