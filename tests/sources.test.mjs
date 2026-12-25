@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { checkList, fetchPlan } from '../scripts/sources.mjs';
 
-const entry = { repo: 'magntre/core', folder: 'docs/operations', mount: 'core/operations', label: 'Core: operations' };
+const entry = { repo: 'magntre/core', folder: 'docs/operations', mount: 'core/operations', product: 'Core', label: 'Operations' };
 
 test('a valid entry passes', () => {
   assert.deepEqual(checkList([entry]), []);
@@ -35,7 +35,8 @@ test('mounts must not be equal or nested', () => {
   assert.deepEqual(checkList([entry, { ...other, mount: 'ui/operations' }]), []);
 });
 
-test('the label must not be empty and the list must be a list', () => {
+test('the product and label must not be empty and the list must be a list', () => {
+  assert.equal(checkList([{ ...entry, product: ' ' }]).length, 1);
   assert.equal(checkList([{ ...entry, label: ' ' }]).length, 1);
   assert.equal(checkList({}).length, 1);
 });

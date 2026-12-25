@@ -23,6 +23,9 @@ export function checkList(list) {
     } else if (reserved.has(source.mount.split('/')[0])) {
       problems.push(`${at}: mount ${source.mount} starts with a reserved name`);
     }
+    if (typeof source?.product !== 'string' || source.product.trim() === '') {
+      problems.push(`${at}: product must not be empty`);
+    }
     if (typeof source?.label !== 'string' || source.label.trim() === '') {
       problems.push(`${at}: label must not be empty`);
     }

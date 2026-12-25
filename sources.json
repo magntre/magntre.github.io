@@ -4,13 +4,15 @@
       "repo": "magntre/ledger",
       "folder": "docs/operations",
       "mount": "ledger/operations",
-      "label": "Ledger: operations"
+      "product": "Ledger",
+      "label": "Operations"
     },
     {
       "repo": "magntre/core",
       "folder": "docs/operator",
       "mount": "core/operations",
-      "label": "Core: operations"
+      "product": "Core",
+      "label": "Operations"
     }
   ]
 }
