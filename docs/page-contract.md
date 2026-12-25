@@ -12,11 +12,12 @@ request and not in this repository's daily build.
 - There is no raw HTML, and no `<` followed by a letter, outside code. Write
   `<name>` in backticks. Use fenced code blocks: an indented block is not
   recognised as code.
-- Links are relative and lead to a page (`.md`) or an image in the same folder,
-  or are `https:` or `mailto:` links, or `#fragment` links. A link to a file
-  outside the folder, an absolute path, or any other scheme is refused. This is
-  what keeps a page working on GitHub and on the site, which rewrites each page
-  link to its site URL.
+- Links are relative, or are `https:` or `mailto:` links, or `#fragment` links.
+  An absolute path or any other scheme is refused. A relative link leads to a
+  page (`.md`) or an image in the same folder, or to another file of the same
+  repository, which must exist. The site rewrites a link to a page to its site
+  URL, and a link to another file to that file on GitHub at the commit the page
+  was built from, so a page works in both places.
 - Images are `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp`, in the same folder.
 - File and folder names are lowercase letters, digits and hyphens, so the page's
   URL is its file name. `README.md` is the page of its folder.

@@ -21,4 +21,5 @@ while IFS="$tab" read -r repo folder name; do
     git -C ".sources/$name" sparse-checkout set "$folder"
   fi
   git -C ".sources/$name" rev-parse HEAD > ".sources/$name.commit"
+  git -C ".sources/$name" ls-tree -r -t --name-only HEAD > ".sources/$name.files"
 done < .sources/plan.tsv

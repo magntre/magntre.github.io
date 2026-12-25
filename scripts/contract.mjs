@@ -37,7 +37,7 @@ export function* linksIn(text) {
   }
 }
 
-export function classify(target, page, files, image) {
+export function classify(target, page, files, image, repository) {
   if (target.startsWith('#')) {
     return { kind: 'fragment' };
   }
@@ -53,7 +53,11 @@ export function classify(target, page, files, image) {
   const suffix = rest.join('');
   const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(page), location));
   if (resolved.startsWith('..') || !files.has(resolved)) {
-    return { kind: 'bad', problem: `link ${target} does not lead to a page or image in the same folder` };
+    const file = repository && path.posix.join(repository.folder, path.posix.dirname(page), location).replace(/\/$/, '');
+    if (image !== true && repository?.files.has(file) && !imageExtensions.includes(path.posix.extname(file).toLowerCase())) {
+      return { kind: 'repository', path: file, suffix };
+    }
+    return { kind: 'bad', problem: `link ${target} does not lead to a page or image in the same folder or to another file of the repository` };
   }
   const isImage = !resolved.endsWith('.md');
   if (image === true && !isImage) {
@@ -79,7 +83,7 @@ function leaks(text) {
   return found;
 }
 
-export function checkPage(text, page, files) {
+export function checkPage(text, page, files, repository) {
   const problems = [];
   if (text.startsWith('---')) {
     problems.push('must not start with front matter');
@@ -90,7 +94,7 @@ export function checkPage(text, page, files) {
     problems.push('must not contain raw HTML');
   }
   for (const { target, image } of linksIn(text)) {
-    const result = classify(target, page, files, image);
+    const result = classify(target, page, files, image, repository);
     if (result.kind === 'bad') {
       problems.push(result.problem);
     }
@@ -121,12 +125,14 @@ export const pageUrl = (mount, resolved) => `/${entryId(mount, resolved)}/`;
 
 export const outputFile = (resolved) => resolved.replace(/(^|\/)README\.md$/, '$1index.md');
 
-export function rewriteLinks(text, page, mount, files) {
+export function rewriteLinks(text, page, mount, files, repository) {
   const edits = [];
   for (const { target, start, end, image } of linksIn(text)) {
-    const result = classify(target, page, files, image);
+    const result = classify(target, page, files, image, repository);
     if (result.kind === 'page') {
       edits.push([start, end, pageUrl(mount, result.resolved) + result.suffix]);
+    } else if (result.kind === 'repository') {
+      edits.push([start, end, `${repository.url}/${result.path}${result.suffix}`]);
     }
   }
   return edits
