@@ -1,0 +1,53 @@
+---
+interface Project {
+  tag: string;
+  title: string;
+  text: string;
+  link: string;
+  href: string;
+}
+
+const projects: Project[] = [
+  {
+    tag: 'Core',
+    title: 'Magntre Core',
+    text: 'The registry of plugins and the issuer of their tokens.',
+    link: 'magntre/core',
+    href: 'https://github.com/magntre/core',
+  },
+  {
+    tag: 'Plugin',
+    title: 'Magntre Ledger',
+    text: 'The first plugin: a multi-tenant, double-entry ledger.',
+    link: 'magntre/ledger',
+    href: 'https://github.com/magntre/ledger',
+  },
+  {
+    tag: 'Yours',
+    title: 'Your plugin',
+    text: 'A replacement for one of ours, or something none of them does.',
+    link: 'Start from the specifications',
+    href: '#authors',
+  },
+];
+---
+
+<section class="mg-section" id="projects">
+  <div class="mg-wrap">
+    <header class="mg-section-head">
+      <p class="mg-kicker">The projects</p>
+      <h2>What there is today.</h2>
+      <p>The core and one plugin are being built in the open.</p>
+    </header>
+    <ul class="mg-features">
+      {projects.map((project) => (
+        <li>
+          <span class="mg-tag">{project.tag}</span>
+          <h3>{project.title}</h3>
+          <p>{project.text}</p>
+          <p><a href={project.href}>{project.link}</a></p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

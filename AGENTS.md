@@ -2,8 +2,8 @@
 
 Builds https://magntre.github.io/ from this repository and from the markdown
 that other repositories in the `magntre` organisation publish. Apache-2.0. The
-home page introduces the product and its features. Apart from that the site
-holds operator pages only. Contributor docs, ADRs and domain docs stay in their
+home page introduces the Magntre system as a whole, not one of its projects.
+Apart from that the site holds operator pages only. Contributor docs, ADRs and domain docs stay in their
 own repositories.
 
 ## Hard rules
@@ -47,11 +47,15 @@ own repositories.
 ## Design
 
 - The home page is `src/content/docs/index.mdx`. It only places the components
-  in `src/components/home/` (hero, features, boundary, guarantees, operate), and
-  each holds its own copy and data. The story is the plugin ecosystem first and
-  the ledger's strictness second: a claim about plugins is made only where the
-  core's decisions (ADRs) state it, and nothing promises what is not built. The copy states facts the core's own documentation
-  states, and a claim about the product changes there first.
+  in `src/components/home/` (hero, features, boundary, projects, authors,
+  operate), and each holds its own copy and data. The story is a decentralised
+  and extensible system of plugins: calls go directly between plugins, a plugin
+  can be replaced by another with the same contract, and the core keeps track of
+  them and issues what the operator grants. It does not say that plugins decide
+  who may call them, or that the core is only a registry. A claim is made only
+  where the core's decisions (ADRs) or specifications state it, and nothing
+  promises what is not built. A claim about the system changes there first.
+  The page carries no command lists or versions, which go stale.
 - `src/styles/theme.css` holds the palette, the fonts and the polish for every
   page, and `src/styles/home.css` holds the home page only. Both are listed in
   `customCss` in `astro.config.ts`. Colours come from the tokens at the top of

@@ -18,7 +18,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'Magntre',
-      description: 'Magntre Core is a small accounting core that grows by plugin. Everything beyond the ledger runs as a separate process over gRPC.',
+      description: 'Magntre is a decentralised, extensible system of plugins that call each other directly over gRPC, with a small core that keeps track of them and issues the permissions you grant.',
       logo: { light: './src/assets/mark-light.svg', dark: './src/assets/mark-dark.svg', alt: '' },
       favicon: '/favicon.svg',
       customCss: [

@@ -1,7 +1,7 @@
 # magntre.github.io
 
 The source of https://magntre.github.io/, the website and documentation for the
-Magntre projects: a home page that introduces the product and its features, and
+Magntre projects: a home page that introduces the system as a whole, and
 the operator pages that the projects publish from their own repositories. See
 `AGENTS.md` for how it is built and the rules for changing it.
 
