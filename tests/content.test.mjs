@@ -38,7 +38,7 @@ test('pages are copied under the mount with a title, rewritten links and a stamp
   assert.deepEqual(result, { problems: [], pages: 2 });
   assert.equal(
     await readFile(path.join(root, 'src/content/docs/core/operations/postgres-setup.md'), 'utf8'),
-    '---\ntitle: "Postgres setup"\n---\n\nBack to [the index](/core/operations/#top).\n',
+    '---\ntitle: "Postgres setup"\nsidebar:\n  order: 1\n---\n\nBack to [the index](/core/operations/#top).\n',
   );
   assert.match(await readFile(path.join(root, 'src/content/docs/core/operations/index.md'), 'utf8'), /\[setup\]\(\/core\/operations\/postgres-setup\/\)/);
   assert.equal(await exists(path.join(root, 'src/content/docs/core/operations/other.txt')), false);
@@ -68,6 +68,18 @@ test('a source whose commits are SHA-256 is accepted', async () => {
   await put('.sources/core/docs/operations/README.md', '# Operations\n');
 
   assert.deepEqual(await run({ root, now }), { problems: [], pages: 1 });
+});
+
+test('pages take the order in which their folder page links to them', async () => {
+  await put('.sources/core/docs/operations/README.md', '# Operations\n\n[c](setup.md) then [a](backup.md#now), [c again](setup.md)\n');
+  for (const name of ['backup', 'setup', 'unlisted']) {
+    await put(`.sources/core/docs/operations/${name}.md`, `# ${name}\n`);
+  }
+
+  assert.deepEqual((await run({ root, now })).problems, []);
+  const order = async (name) =>
+    (await readFile(path.join(root, `src/content/docs/core/operations/${name}.md`), 'utf8')).match(/order: (\d+)/)?.[1];
+  assert.deepEqual(await Promise.all(['index', 'setup', 'backup', 'unlisted'].map(order)), ['0', '1', '2', undefined]);
 });
 
 test('images are copied beside the pages', async () => {
