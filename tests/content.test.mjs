@@ -57,6 +57,28 @@ test('a link to another file of the repository leads to it at the built commit',
   );
 });
 
+test('a source with a page list publishes those pages and links the others to the repository', async () => {
+  await put('.sources/core/docs/operations/README.md', '# Operations\n\n[ready](ready.md) [draft](draft.md#part)\n');
+  await put('.sources/core/docs/operations/ready.md', '# Ready\n');
+  await put('.sources/core/docs/operations/draft.md', 'no title, and nobody reads it here\n');
+  await put('.sources/core.files', 'docs/operations/draft.md\n');
+  await configure([{ ...core, pages: ['README.md', 'ready.md'] }]);
+
+  assert.deepEqual(await run({ root, now }), { problems: [], pages: 2 });
+  assert.match(
+    await readFile(path.join(root, 'src/content/docs/core/operations/index.md'), 'utf8'),
+    new RegExp(`\\[ready\\]\\(/core/operations/ready/\\) \\[draft\\]\\(https://github.com/magntre/core/blob/${commit}/docs/operations/draft.md#part\\)`),
+  );
+  assert.equal(await exists(path.join(root, 'src/content/docs/core/operations/draft.md')), false);
+});
+
+test('a listed page that the folder does not have fails the run', async () => {
+  await put('.sources/core/docs/operations/README.md', '# Operations\n');
+  await configure([{ ...core, pages: ['README.md', 'gone.md'] }]);
+
+  assert.deepEqual((await run({ root, now })).problems, ['magntre/core/docs/operations: the listed page gone.md does not exist']);
+});
+
 test('a link to a file that the repository does not have fails the run', async () => {
   await put('.sources/core/docs/operations/README.md', '# Operations\n\n[x](../spec/gone.md) [y](missing.md) [z](../../../x.md)\n');
 

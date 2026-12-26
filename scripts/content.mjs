@@ -29,8 +29,13 @@ export async function run({ root = '.', now = new Date() } = {}) {
     const name = repositoryName(source.repo);
     const where = `${source.repo}/${source.folder}`;
     const folder = path.join(root, '.sources', name, source.folder);
-    const { files, problems: found } = await collect(folder);
+    const { files: all, problems: found } = await collect(folder);
     problems.push(...found.map((problem) => `${where}: ${problem}`));
+    const listed = source.pages && new Set(source.pages);
+    const files = listed ? all.filter((file) => listed.has(file) || !file.endsWith('.md')) : all;
+    if (listed && found.length === 0) {
+      problems.push(...source.pages.filter((file) => !all.includes(file)).map((file) => `${where}: the listed page ${file} does not exist`));
+    }
     const pages = files.filter((file) => file.endsWith('.md'));
     if (found.length === 0 && pages.length === 0) {
       problems.push(`${where}: the folder has no pages`);

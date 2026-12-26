@@ -8,6 +8,19 @@
       "label": "Guide"
     },
     {
+      "repo": "magntre/accounting",
+      "folder": "docs/operator",
+      "mount": "accounting/operations",
+      "product": "Accounting",
+      "label": "Operations",
+      "pages": [
+        "README.md",
+        "chart-and-opening-balances.md",
+        "open-items.md",
+        "export.md"
+      ]
+    },
+    {
       "repo": "magntre/ledger",
       "folder": "docs/operations",
       "mount": "ledger/operations",

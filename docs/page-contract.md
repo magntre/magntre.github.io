@@ -41,3 +41,8 @@ Add an entry to `sources.json` in a pull request: `repo` (`magntre/<name>`),
 `label` (the heading within it, for example `Operations`). Products appear in the
 order in which the list first names them. Only repositories in the `magntre`
 organisation can be listed.
+
+An entry may also have `pages`, a list of page files such as `README.md`, for a
+folder of which only some pages are ready. Only those are published, with every
+image; a link to another page of the folder leads to it on GitHub. Without the
+list the whole folder is published.
