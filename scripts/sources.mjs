@@ -2,6 +2,7 @@ const repository = /^magntre\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const folder = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
 const mount = /^[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*$/;
 const reserved = new Set(['_astro', 'pagefind', '404']);
+const page = /^(?:[a-z0-9][a-z0-9-]*\/)*(?:README|[a-z0-9][a-z0-9-]*)\.md$/;
 
 export const repositoryName = (repo) => repo.split('/')[1];
 
@@ -28,6 +29,10 @@ export function checkList(list) {
     }
     if (typeof source?.label !== 'string' || source.label.trim() === '') {
       problems.push(`${at}: label must not be empty`);
+    }
+    const { pages } = source ?? {};
+    if (pages !== undefined && !(Array.isArray(pages) && pages.length > 0 && pages.every((file) => typeof file === 'string' && page.test(file)))) {
+      problems.push(`${at}: pages must be a list of page files, such as README.md`);
     }
   });
   const mounts = list.map((source) => source?.mount).filter((value) => typeof value === 'string');
