@@ -21,6 +21,8 @@ request and not in this repository's daily build.
 - Images are `.png`, `.jpg`, `.jpeg`, `.gif` or `.webp`, in the same folder.
 - File and folder names are lowercase letters, digits and hyphens, so the page's
   URL is its file name. `README.md` is the page of its folder.
+- The sidebar shows the `README.md` of a folder first, then the pages it links
+  to in the order of the links, then any others by file name.
 - No symbolic links anywhere in the folder.
 - No email address and no home directory path (`/Users/...`). Addresses at
   `example.com`, `example.org`, `example.net`, `.example`, `.invalid`, `.test`

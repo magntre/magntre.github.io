@@ -125,6 +125,14 @@ export const pageUrl = (mount, resolved) => `/${entryId(mount, resolved)}/`;
 
 export const outputFile = (resolved) => resolved.replace(/(^|\/)README\.md$/, '$1index.md');
 
+export function readingOrder(text, page, files) {
+  const linked = [...linksIn(text)]
+    .map(({ target, image }) => classify(target, page, files, image))
+    .filter(({ kind, resolved }) => kind === 'page' && resolved !== page)
+    .map(({ resolved }) => resolved);
+  return [...new Set(linked)];
+}
+
 export function rewriteLinks(text, page, mount, files, repository) {
   const edits = [];
   for (const { target, start, end, image } of linksIn(text)) {

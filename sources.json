@@ -1,6 +1,13 @@
 {
   "sources": [
     {
+      "repo": "magntre/accounting",
+      "folder": "docs/guide",
+      "mount": "accounting/guide",
+      "product": "Accounting",
+      "label": "Guide"
+    },
+    {
       "repo": "magntre/ledger",
       "folder": "docs/operations",
       "mount": "ledger/operations",

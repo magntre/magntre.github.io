@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, rm, writeFile, copyFile } from 'node:fs/promi
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { collect } from './collect.mjs';
-import { bodyOf, checkPage, entryId, nameProblems, outputFile, rewriteLinks, titleOf } from './contract.mjs';
+import { bodyOf, checkPage, entryId, nameProblems, outputFile, readingOrder, rewriteLinks, titleOf } from './contract.mjs';
 import { checkList, repositoryName } from './sources.mjs';
 
 const stampTime = (now) => `${now.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
@@ -73,11 +73,20 @@ export async function run({ root = '.', now = new Date() } = {}) {
   const stamps = {};
   for (const { source, folder, files, loaded, commit, repository } of planned) {
     const known = new Set(files);
+    const order = new Map();
+    for (const { file, text } of loaded.filter((page) => path.posix.basename(page.file) === 'README.md')) {
+      const listed = readingOrder(text, file, known);
+      if (listed.length > 0) {
+        order.set(file, 0);
+        listed.forEach((page, index) => order.has(page) || order.set(page, index + 1));
+      }
+    }
     for (const { file, text } of loaded) {
+      const place = order.has(file) ? `sidebar:\n  order: ${order.get(file)}\n` : '';
       const target = path.join(docs, source.mount, outputFile(file));
       await mkdir(path.dirname(target), { recursive: true });
       const body = rewriteLinks(bodyOf(text), file, source.mount, known, repository);
-      await writeFile(target, `---\ntitle: ${JSON.stringify(titleOf(text))}\n---\n\n${body}`);
+      await writeFile(target, `---\ntitle: ${JSON.stringify(titleOf(text))}\n${place}---\n\n${body}`);
       stamps[entryId(source.mount, file)] = { repo: source.repo, commit, time: stampTime(now) };
     }
     for (const file of files.filter((candidate) => !candidate.endsWith('.md'))) {
