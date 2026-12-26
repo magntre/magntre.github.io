@@ -16,9 +16,13 @@
       "pages": [
         "README.md",
         "updating.md",
+        "sign-in-and-users.md",
+        "tax-and-account-roles.md",
         "chart-and-opening-balances.md",
         "open-items.md",
-        "export.md"
+        "bank-accounts-and-coding.md",
+        "export.md",
+        "database-and-settings.md"
       ]
     },
     {
