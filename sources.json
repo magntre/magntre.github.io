@@ -15,6 +15,7 @@
       "label": "Operations",
       "pages": [
         "README.md",
+        "updating.md",
         "chart-and-opening-balances.md",
         "open-items.md",
         "export.md"
