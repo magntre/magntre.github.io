@@ -9,12 +9,29 @@
     },
     {
       "repo": "magntre/accounting",
+      "folder": "deploy",
+      "mount": "accounting/install",
+      "product": "Accounting",
+      "label": "Installation",
+      "pages": [
+        "README.md"
+      ]
+    },
+    {
+      "repo": "magntre/accounting",
       "folder": "docs/operator",
       "mount": "accounting/operations",
       "product": "Accounting",
       "label": "Operations",
       "pages": [
         "README.md",
+        "commands.md",
+        "browser-interface.md",
+        "earlier-years.md",
+        "parallel-run.md",
+        "restore.md",
+        "ledger.md",
+        "journals.md",
         "updating.md",
         "sign-in-and-users.md",
         "tax-and-account-roles.md",
